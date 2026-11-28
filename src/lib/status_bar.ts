@@ -206,7 +206,7 @@ export class StatusBar {
 
 		this.sync_cursor_bar.text = "$(redo) Show Ren'Py"
 		this.sync_cursor_bar.command = "renpyWarp.syncCursorPosition"
-		this.sync_cursor_bar.tooltip = "Show the line where Ren'Py currently is"
+		this.sync_cursor_bar.tooltip = "Show where Ren'Py currently is"
 
 		if (can_follow || this.state.is_follow_cursor_flashing) {
 			this.follow_cursor_bar.show()
