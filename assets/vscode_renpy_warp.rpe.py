@@ -656,6 +656,7 @@ def begin_next_checkpoint():
 
 pending_status = None
 show_notify = True
+editor_name = "editor"
 
 
 def notify_status(message):
@@ -695,6 +696,27 @@ def show_pending_status():
 
     renpy.session["_warp_status"] = message
     renpy.exports.notify(message)
+
+
+_original_window_title = None
+
+
+def set_window_title(is_connected):
+    global _original_window_title
+
+    if is_connected:
+        if _original_window_title is None:
+            _original_window_title = renpy.config.window_title or "A Ren'Py Game"
+
+        renpy.config.window_title = (
+            f"{_original_window_title} - {editor_name} (pid {os.getpid()})"
+        )
+    elif _original_window_title is not None:
+        renpy.config.window_title = _original_window_title
+        _original_window_title = None
+
+    if renpy.game.interface is not None:
+        renpy.game.interface.set_window_caption(force=True)
 
 
 def socket_send(message, connection):
@@ -897,8 +919,9 @@ def socket_service(path, version, checksum):
             logger.warning(f"expected welcome, got {reply!r}")
             return False
 
-        global show_notify
+        global show_notify, editor_name
         show_notify = reply.get("notify", True)
+        editor_name = reply.get("app_name") or "editor"
 
         quitting = False
 
@@ -919,6 +942,7 @@ def socket_service(path, version, checksum):
 
         logger.info(f"connected to socket server {path}")
         notify_status("Connected to Ren'Py Launch and Sync")
+        invoke_in_main_thread(set_window_title, True)
 
         stop = False
 
@@ -938,6 +962,7 @@ def socket_service(path, version, checksum):
 
         if not quitting:
             notify_status("Disconnected from Ren'Py Launch and Sync")
+            invoke_in_main_thread(set_window_title, False)
 
         return stop
 

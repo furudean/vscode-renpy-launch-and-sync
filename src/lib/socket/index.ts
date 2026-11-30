@@ -312,7 +312,8 @@ export class WarpSocketService {
 					this.handle_socket_connection(connection, client)
 					await connection.send({
 						type: "welcome",
-						notify: get_config("showNotify") !== false
+						notify: get_config("showNotify") !== false,
+						app_name: vscode.env.appName
 					})
 				})
 				.catch((error) => {

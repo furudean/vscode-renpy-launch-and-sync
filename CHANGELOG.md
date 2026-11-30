@@ -14,6 +14,7 @@ All notable changes to this project will be documented in this file.
   different project.
 - Launched debug sessions now include their pid in the name, e.g.
   _Launch Ren'Py project (pid 12345)_, so several games can be told apart.
+- Connected games now show the status and pid in the window title
 
 ## 5.1.0 - 2026-11-10
 
