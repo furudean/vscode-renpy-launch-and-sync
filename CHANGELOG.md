@@ -5,9 +5,9 @@ All notable changes to this project will be documented in this file.
 ## Unreleased
 
 - Minimum supported Visual Studio Code version is now 1.119.0.
-- Added a _Show Ren'Py_ button to the status bar,
-  which runs `renpyWarp.syncCursorPosition`. It shows when the editor
-  has drifted away from Ren'Py's current line.
+- Added a button to the status bar which runs `renpyWarp.syncCursorPosition`
+  when triggered. It shows when the editor has drifted away from Ren'Py's
+  current line.
 - With several games open, commands now go to the game selected in the debug
   toolbar, rather than whichever opened last.
 - Fixed _Warp to Line_ and _Follow Cursor_ sending warps to a game running a

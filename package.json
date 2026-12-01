@@ -193,6 +193,13 @@
 					"fontPath": "dist/assets/warp.woff",
 					"fontCharacter": "\\ea01"
 				}
+			},
+			"warp-show-line": {
+				"description": "Cursor pointing at line",
+				"default": {
+					"fontPath": "dist/assets/warp.woff",
+					"fontCharacter": "\\ea02"
+				}
 			}
 		},
 		"commands": [

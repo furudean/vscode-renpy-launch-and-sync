@@ -9,7 +9,11 @@ import {
 import { get_logger } from "./lib/log"
 import { get_config, init_config_cache } from "./lib/config"
 import { StatusBar } from "./lib/status_bar"
-import { get_message_handler, WarpSocketService } from "./lib/socket"
+import {
+	CurrentLineSocketMessage,
+	get_message_handler,
+	WarpSocketService
+} from "./lib/socket"
 import { register_commands } from "./lib/commands"
 import { update_existing_rpes } from "./lib/rpe"
 import { register_handlers } from "./lib/handlers"
@@ -89,14 +93,23 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
 		version_annotations.refresh()
 	}
 
-	let cursor_drifted = false
+	let drifted_cursor: CurrentLineSocketMessage | undefined
 	let cursor_drift_timeout: NodeJS.Timeout | undefined
 
 	function set_cursor_drifted(drifted: boolean) {
-		if (drifted === cursor_drifted) return
+		const cursor = drifted
+			? sync_target(pm, follow_cursor)?.last_cursor
+			: undefined
 
-		cursor_drifted = drifted
-		status_bar.update(() => ({ is_cursor_drifted: drifted }))
+		if (
+			cursor?.path === drifted_cursor?.path &&
+			cursor?.line === drifted_cursor?.line
+		) {
+			return
+		}
+
+		drifted_cursor = cursor
+		status_bar.update(() => ({ drifted_cursor: cursor }))
 	}
 
 	function refresh_cursor_drift() {
@@ -109,7 +122,11 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
 
 		// already shown, or already waiting to be. restarting the wait on
 		// every scroll would hold it off until the scrolling stops
-		if (cursor_drifted || cursor_drift_timeout) return
+		if (drifted_cursor) {
+			set_cursor_drifted(true)
+			return
+		}
+		if (cursor_drift_timeout) return
 
 		// the editor and ren'py fall out of step for a moment whenever follow
 		// cursor has one catch up to the other, so only count drift that

@@ -7,6 +7,7 @@ import tildify from "tildify"
 import { ProjectSdk, resolve_project_sdk } from "./sdk"
 import { shrink_path } from "./path"
 import { direction_info, FollowCursorDirection } from "./follow_cursor"
+import type { CurrentLineSocketMessage } from "./socket"
 
 const logger = get_logger()
 
@@ -41,7 +42,7 @@ export class StatusBar {
 		is_follow_cursor: false,
 		follow_cursor_direction: "game_to_script" as FollowCursorDirection,
 		is_follow_cursor_flashing: false,
-		is_cursor_drifted: false,
+		drifted_cursor: undefined as CurrentLineSocketMessage | undefined,
 		message: undefined as string | undefined,
 		message_level: undefined as number | undefined
 	}
@@ -198,15 +199,24 @@ export class StatusBar {
 		const can_follow =
 			installed && this.state.running_processes > 0 && extensions_enabled
 
-		if (can_follow && this.state.is_cursor_drifted) {
+		const drifted = this.state.drifted_cursor
+
+		if (can_follow && drifted) {
+			const editor_path = vscode.window.activeTextEditor?.document.uri.fsPath
+			const same_file =
+				editor_path !== undefined &&
+				path.normalize(editor_path) === path.normalize(drifted.path)
+			const label = same_file
+				? `Ln ${drifted.line}`
+				: `${path.basename(drifted.relative_path)}:${drifted.line}`
+
+			this.sync_cursor_bar.text = `$(warp-show-line) ${label}`
+			this.sync_cursor_bar.command = "renpyWarp.syncCursorPosition"
+			this.sync_cursor_bar.tooltip = `Show where Ren'Py currently is (${drifted.relative_path}:${drifted.line})`
 			this.sync_cursor_bar.show()
 		} else {
 			this.sync_cursor_bar.hide()
 		}
-
-		this.sync_cursor_bar.text = "$(redo) Show Ren'Py"
-		this.sync_cursor_bar.command = "renpyWarp.syncCursorPosition"
-		this.sync_cursor_bar.tooltip = "Show where Ren'Py currently is"
 
 		if (can_follow || this.state.is_follow_cursor_flashing) {
 			this.follow_cursor_bar.show()
