@@ -11,7 +11,11 @@ import { get_sdk_path, prompt_sdk_quick_pick } from "./sdk"
 import { prompt_install_rpe, uninstall_rpes } from "./rpe"
 import { get_executable } from "./sh"
 import { WarpSocketService } from "./socket"
-import { ProcessManager, active_target_process } from "./process"
+import {
+	ManagedProcess,
+	ProcessManager,
+	active_target_process
+} from "./process"
 import { StatusBar } from "./status_bar"
 import {
 	FollowCursorService,
@@ -25,6 +29,15 @@ import path from "upath"
 import fs from "node:fs/promises"
 
 const logger = get_logger()
+
+async function wait_for_success(p: ManagedProcess): Promise<void> {
+	const code = await p.wait_for_exit()
+	if (code === 0) return
+
+	for (const line of p.take_output_backlog()) logger.error(line)
+
+	throw new Error(`ren'py exited with code ${code}`)
+}
 
 export function get_commands(
 	context: vscode.ExtensionContext,
@@ -366,8 +379,6 @@ export function get_commands(
 		},
 
 		"renpyWarp.lint": async () => {
-			let p: Awaited<ReturnType<typeof launch_renpy>>
-
 			try {
 				const project_root = await prompt_projects_in_workspaces(context)
 				if (!project_root) return
@@ -385,7 +396,7 @@ export function get_commands(
 				)
 				await fs.mkdir(path.dirname(lint_txt), { recursive: true })
 
-				p = await launch_renpy({
+				const p = await launch_renpy({
 					intent: "Linting project...",
 					command: ["lint", lint_txt],
 					register: false,
@@ -396,7 +407,7 @@ export function get_commands(
 				})
 				if (!p) return
 
-				await p.wait_for_exit()
+				await wait_for_success(p)
 				await show_file(lint_txt)
 			} catch (error: unknown) {
 				logger.error(error as Error)
@@ -415,7 +426,7 @@ export function get_commands(
 
 		"renpyWarp.rmpersistent": async () => {
 			try {
-				await launch_renpy({
+				const p = await launch_renpy({
 					intent: "Removing persistent data...",
 					command: ["rmpersistent"],
 					register: false,
@@ -423,6 +434,9 @@ export function get_commands(
 					pm,
 					wss
 				})
+				if (!p) return
+
+				await wait_for_success(p)
 				vscode.window.showInformationMessage(
 					"Persistent data was deleted",
 					"OK"
@@ -443,7 +457,7 @@ export function get_commands(
 		},
 		"renpyWarp.forceRecompile": async () => {
 			try {
-				await launch_renpy({
+				const p = await launch_renpy({
 					intent: "Force recompiling project...",
 					command: ["compile"],
 					register: false,
@@ -451,6 +465,9 @@ export function get_commands(
 					pm,
 					wss
 				})
+				if (!p) return
+
+				await wait_for_success(p)
 			} catch (error: unknown) {
 				logger.error(error as Error)
 				vscode.window

@@ -20,6 +20,9 @@ All notable changes to this project will be documented in this file.
 - Fixed _Open the Ren'Py launcher_ doing nothing on Windows
 - Fixed _Always ignore_ not behaving
 - Fixed the installed Ren'Py extension being missed by a scan on Windows
+- Fixed _Delete persistent data_ reporting success before it finished
+- _Delete persistent data_, _Force Recompile_ and _Lint project_ now show an
+  error when Ren'Py exits with one
 
 ## 5.1.0 - 2026-11-10
 
