@@ -160,7 +160,6 @@ export async function launch_renpy({
 	if (extensions_enabled === "Enabled") {
 		const has_current = await has_current_rpe({
 			executable,
-			sdk_path,
 			context,
 			project_root
 		})

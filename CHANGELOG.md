@@ -23,6 +23,7 @@ All notable changes to this project will be documented in this file.
 - Fixed _Delete persistent data_ reporting success before it finished
 - _Delete persistent data_, _Force Recompile_ and _Lint project_ now show an
   error when Ren'Py exits with one
+- Fixed incorrect nesting check with RPE installation
 
 ## 5.1.0 - 2026-11-10
 

@@ -42,18 +42,33 @@ async function _get_rpe_checksum(extensionPath: string): Promise<string> {
 }
 export const get_rpe_checksum = memoize(_get_rpe_checksum)
 
-export async function list_rpes(
-	project_root: string | vscode.Uri
-): Promise<string[]> {
-	const pattern = new vscode.RelativePattern(
-		project_root,
-		"**/game/**/{vscode_renpy_warp,renpy_warp}_*.{rpe,rpe.py}"
-	)
-	const files = await vscode.workspace
-		.findFiles(pattern, await get_user_ignore_pattern())
-		.then((files) => files.map((f) => f.fsPath))
+const RPE_GLOB = "{vscode_renpy_warp,renpy_warp}_*.{rpe,rpe.py}"
 
-	return files
+async function find_rpes(
+	base: string | vscode.Uri,
+	glob: string
+): Promise<string[]> {
+	const files = await vscode.workspace.findFiles(
+		new vscode.RelativePattern(base, glob),
+		await get_user_ignore_pattern()
+	)
+
+	return files.map((f) => f.fsPath)
+}
+
+/** rpes in this project, leaving out nested projects */
+export function list_project_rpes(project_root: string): Promise<string[]> {
+	return find_rpes(project_root, `game/**/${RPE_GLOB}`)
+}
+
+/** rpes in every project under `root` */
+export function list_all_rpes(root: string | vscode.Uri): Promise<string[]> {
+	return find_rpes(root, `**/game/**/${RPE_GLOB}`)
+}
+
+async function remove_rpes(rpes: string[]): Promise<void> {
+	await Promise.all(rpes.map((rpe) => fs.rm(rpe, { force: true })))
+	logger.info("uninstalled rpes:", rpes)
 }
 
 export async function install_rpe({
@@ -74,7 +89,7 @@ export async function install_rpe({
 		return undefined
 	}
 
-	await uninstall_rpes(project_root)
+	await remove_rpes(await list_project_rpes(project_root))
 
 	const rpe_source = await get_rpe_source(context.extensionPath)
 	const file_base = `vscode_renpy_warp_${pkg_version}_${get_checksum(
@@ -112,7 +127,7 @@ export async function update_existing_rpes(context: vscode.ExtensionContext) {
 	if (!projects) return
 
 	for (const project of projects) {
-		const any_rpe = (await list_rpes(project)).length > 0
+		const any_rpe = (await list_project_rpes(project)).length > 0
 
 		if (!any_rpe) {
 			logger.info("no rpe found in", project)
@@ -127,7 +142,6 @@ export async function update_existing_rpes(context: vscode.ExtensionContext) {
 
 		const current_rpe = await has_current_rpe({
 			executable,
-			sdk_path,
 			context,
 			project_root: project
 		})
@@ -145,13 +159,8 @@ export async function update_existing_rpes(context: vscode.ExtensionContext) {
 	}
 }
 
-export async function uninstall_rpes(
-	project_root: string | vscode.Uri
-): Promise<void> {
-	const rpes = await list_rpes(project_root)
-
-	await Promise.all(rpes.map((rpe) => fs.rm(rpe, { force: true })))
-	logger.info("uninstalled rpes:", rpes)
+export async function uninstall_rpes(root: string | vscode.Uri): Promise<void> {
+	await remove_rpes(await list_all_rpes(root))
 }
 
 export async function has_current_rpe({
@@ -160,11 +169,10 @@ export async function has_current_rpe({
 	project_root
 }: {
 	executable: string[]
-	sdk_path: string
 	context: vscode.ExtensionContext
 	project_root: string
 }): Promise<string | false> {
-	const files = await list_rpes(project_root)
+	const files = await list_project_rpes(project_root)
 	logger.debug("check rpe:", files)
 
 	const rpe_source = await get_rpe_source(context.extensionPath)
@@ -181,14 +189,13 @@ export async function has_current_rpe({
 
 	for (const file of files) {
 		const basename = path.basename(file)
-		const dirname = path.dirname(file)
+		const in_libs = path.basename(path.dirname(file)) === "libs"
 		logger.debug("basename:", basename)
 
 		// find mismatched feature support
 		if (supports_rpe_py && basename.endsWith(".rpe")) return false
 		if (!supports_rpe_py && basename.endsWith(".rpe.py")) return false
-		if (!supports_libs && dirname.endsWith("libs")) return false
-		if (supports_libs && !dirname.endsWith("libs")) return false
+		if (supports_libs !== in_libs) return false
 
 		const match = basename.match(RPE_FILE_PATTERN)?.groups
 		logger.debug("match:", match)
@@ -222,7 +229,7 @@ export async function prompt_install_rpe({
 		return
 	}
 
-	const any_rpe = (await list_rpes(project)).length > 0
+	const any_rpe = (await list_project_rpes(project)).length > 0
 
 	const installed_path = await install_rpe({
 		project_root: project,
