@@ -222,11 +222,20 @@ export function get_commands(
 						return
 					}
 
-					await process.jump_to_label(selection.label)
+					try {
+						await process.jump_to_label(selection.label)
 
-					status_bar.notify(
-						`$(debug-line-by-line) Jumped to label '${selection.label}'`
-					)
+						status_bar.notify(
+							`$(debug-line-by-line) Jumped to label '${selection.label}'`
+						)
+					} catch (error) {
+						logger.error("failed to jump to label:", error)
+						vscode.window.showErrorMessage(
+							`Failed to jump to label '${selection.label}'`,
+							"OK"
+						)
+					}
+
 					resolve()
 				})
 

@@ -76,7 +76,9 @@ export function register_handlers(
 			e.affectsConfiguration("renpyWarp.autoStartSocketServer") ||
 			e.affectsConfiguration("renpyWarp.renpyExtensionsEnabled")
 		) {
-			on_server_relevant_change()
+			on_server_relevant_change().catch((error) => {
+				logger.error("failed to apply server settings:", error)
+			})
 		}
 	})
 

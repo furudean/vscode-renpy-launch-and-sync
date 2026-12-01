@@ -363,8 +363,12 @@ export class WarpSocketService {
 		connection.on("message", async (message: SocketMessage) => {
 			logger.debug(`socket (${rpp.pid}) <`, JSON.stringify(message))
 
-			rpp.emit("socketMessage", message)
-			await this.message_handler(rpp, message)
+			try {
+				rpp.emit("socketMessage", message)
+				await this.message_handler(rpp, message)
+			} catch (error) {
+				logger.error(`failed to handle message from pid ${rpp.pid}:`, error)
+			}
 		})
 
 		connection.on("close", () => {
