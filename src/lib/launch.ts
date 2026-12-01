@@ -298,7 +298,7 @@ export async function launch_sdk({
 					await register_workspace_projects_with_launcher(projects, sdk_path)
 				}
 
-				const pp = child_process.spawn(executable[0], {
+				const pp = child_process.spawn(executable[0], executable.slice(1), {
 					env: process_env,
 					detached: true,
 					stdio: ["ignore", "pipe", "pipe"]
