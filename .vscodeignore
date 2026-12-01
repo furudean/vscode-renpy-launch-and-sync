@@ -23,3 +23,5 @@ docs/**
 .git-blame-ignore-revs
 .prettierignore
 assets/**
+icons/**
+scripts/**
