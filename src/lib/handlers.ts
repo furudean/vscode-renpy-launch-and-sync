@@ -43,32 +43,37 @@ export function register_handlers(
 		get_config("renpyExtensionsEnabled") === "Enabled"
 	)
 	const on_server_relevant_change = async () => {
-		await update_existing_rpes(context)
-
 		logger.info("server settings changed")
+
 		const extensions_enabled =
 			get_config("renpyExtensionsEnabled") === "Enabled"
 
-		if (get_config("autoStartSocketServer") && extensions_enabled) {
-			wss.start()
-		} else {
-			wss.close()
-		}
+		vscode.commands.executeCommand(
+			"setContext",
+			"renpyWarp.renpyExtensionsEnabled",
+			extensions_enabled
+		)
 
 		if (!extensions_enabled) {
+			wss.close()
+
 			const sdk_path = await get_sdk_path(context, false)
 			if (sdk_path) {
 				for (const folder of vscode.workspace.workspaceFolders ?? []) {
 					await uninstall_rpes(folder.uri)
 				}
 			}
+
+			return
 		}
 
-		vscode.commands.executeCommand(
-			"setContext",
-			"renpyWarp.renpyExtensionsEnabled",
-			get_config("renpyExtensionsEnabled") === "Enabled"
-		)
+		await update_existing_rpes(context)
+
+		if (get_config("autoStartSocketServer")) {
+			wss.start()
+		} else {
+			wss.close()
+		}
 	}
 
 	const server_on_change = vscode.workspace.onDidChangeConfiguration((e) => {
