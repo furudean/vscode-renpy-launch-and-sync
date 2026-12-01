@@ -48,10 +48,16 @@ async function main() {
 		plugins: [
 			copy({
 				resolveFrom: "cwd",
-				assets: {
-					from: ["./assets/**"],
-					to: ["./dist/assets"]
-				},
+				assets: [
+					{
+						from: ["./assets/**"],
+						to: ["./dist/assets"]
+					},
+					{
+						from: ["./docs/**"],
+						to: ["./dist/docs"]
+					}
+				],
 				watch
 			}),
 			/* add to the end of plugins array */

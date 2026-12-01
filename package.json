@@ -299,6 +299,11 @@
 				"enablement": "renpyWarp.hasProject"
 			},
 			{
+				"command": "renpyWarp.openManual",
+				"title": "Open user manual",
+				"category": "Ren'Py Launch"
+			},
+			{
 				"command": "renpyWarp.resetExtensionState",
 				"title": "Reset extension state",
 				"category": "Ren'Py Launch"

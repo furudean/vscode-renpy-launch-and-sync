@@ -466,6 +466,13 @@ export function get_commands(
 			}
 		},
 
+		"renpyWarp.openManual": async () => {
+			await vscode.commands.executeCommand(
+				"markdown.showPreview",
+				vscode.Uri.joinPath(context.extensionUri, "dist/docs/MANUAL.md")
+			)
+		},
+
 		"renpyWarp.resetExtensionState": async () => {
 			for (const state of [context.workspaceState, context.globalState]) {
 				for (const key of state.keys()) {
