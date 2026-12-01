@@ -439,6 +439,36 @@
 					"order": 3,
 					"markdownDescription": "Show a notification in the game when it connects to or disconnects from the extension"
 				},
+				"renpyWarp.statusBar.showSdk": {
+					"type": "boolean",
+					"default": true,
+					"order": 4,
+					"markdownDescription": "Show the Ren'Py SDK version in the status bar"
+				},
+				"renpyWarp.statusBar.showFollowCursor": {
+					"type": "boolean",
+					"default": true,
+					"order": 4,
+					"markdownDescription": "Show the _Follow Cursor_ toggle and direction in the status bar"
+				},
+				"renpyWarp.statusBar.showSyncCursor": {
+					"type": "boolean",
+					"default": true,
+					"order": 4,
+					"markdownDescription": "Show the button that jumps to Ren'Py's current line in the status bar"
+				},
+				"renpyWarp.statusBar.showSocketServer": {
+					"type": "boolean",
+					"default": true,
+					"order": 4,
+					"markdownDescription": "Show the button that starts the socket server in the status bar when it is stopped"
+				},
+				"renpyWarp.statusBar.showMessages": {
+					"type": "boolean",
+					"default": true,
+					"order": 4,
+					"markdownDescription": "Show short-lived messages in the status bar, such as when a game connects"
+				},
 				"renpyWarp.exclude": {
 					"type": "array",
 					"markdownDescription": "Additional [VSCode glob patterns](https://code.visualstudio.com/docs/editor/glob-patterns) to exclude when searching for Ren'Py projects. These are relative to your workspace.\n\nAutomatically includes `#files.exclude#`.",

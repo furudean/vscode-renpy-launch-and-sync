@@ -19,6 +19,10 @@ function active_project_root(): string | undefined {
 	return find_project_root(document.uri.fsPath) ?? undefined
 }
 
+function get_setting(key: string): boolean {
+	return get_config(`statusBar.${key}`) !== false
+}
+
 function with_source(text: string, source: string | undefined): string {
 	return source ? `${text} (from ${source})` : text
 }
@@ -116,6 +120,7 @@ export class StatusBar {
 			})
 
 		this.subscriptions.push(
+			this.sdk_bar,
 			this.instance_bar,
 			this.sync_cursor_bar,
 			this.follow_cursor_bar,
@@ -183,7 +188,7 @@ export class StatusBar {
 	}
 
 	private render() {
-		if (this.state.message) {
+		if (this.state.message && get_setting("showMessages")) {
 			this.notification_bar.text = this.state.message
 			this.notification_bar.show()
 		} else {
@@ -201,7 +206,9 @@ export class StatusBar {
 
 		const drifted = this.state.drifted_cursor
 
-		if (can_follow && drifted) {
+		const show_follow_cursor = get_setting("showFollowCursor")
+
+		if (can_follow && drifted && get_setting("showSyncCursor")) {
 			const editor_path = vscode.window.activeTextEditor?.document.uri.fsPath
 			const same_file =
 				editor_path !== undefined &&
@@ -218,7 +225,10 @@ export class StatusBar {
 			this.sync_cursor_bar.hide()
 		}
 
-		if (can_follow || this.state.is_follow_cursor_flashing) {
+		if (
+			show_follow_cursor &&
+			(can_follow || this.state.is_follow_cursor_flashing)
+		) {
 			this.follow_cursor_bar.show()
 		} else {
 			this.follow_cursor_bar.hide()
@@ -237,8 +247,9 @@ export class StatusBar {
 		}
 
 		if (
-			(can_follow && this.state.is_follow_cursor) ||
-			this.state.is_follow_cursor_flashing
+			show_follow_cursor &&
+			((can_follow && this.state.is_follow_cursor) ||
+				this.state.is_follow_cursor_flashing)
 		) {
 			this.direction_bar.show()
 		} else {
@@ -253,7 +264,8 @@ export class StatusBar {
 		if (
 			installed &&
 			this.state.socket_server_status === "stopped" &&
-			extensions_enabled
+			extensions_enabled &&
+			get_setting("showSocketServer")
 		) {
 			this.instance_bar.text = "$(plug) Start Ren'Py socket server"
 			this.instance_bar.command = "renpyWarp.startSocketServer"
@@ -263,7 +275,10 @@ export class StatusBar {
 			this.instance_bar.hide()
 		}
 
-		if (!sdk) return
+		if (!sdk || !get_setting("showSdk")) {
+			this.sdk_bar.hide()
+			return
+		}
 
 		switch (sdk.kind) {
 			case "installed": {

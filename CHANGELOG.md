@@ -15,6 +15,8 @@ All notable changes to this project will be documented in this file.
 - Connected games now show the status and pid in the window title
 - Added _Open user manual_ command, which opens the manual in a Markdown
   preview
+- Added `renpyWarp.statusBar.*` settings to hide each group of status bar
+  items
 
 ## 5.1.0 - 2026-11-10
 

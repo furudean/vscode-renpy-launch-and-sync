@@ -174,6 +174,18 @@ game:
 | Force Recompile          | Recompiles every script                        |
 | Open the Ren'Py launcher | Opens the launcher of the SDK the project uses |
 
+## Status bar
+
+Each group of status bar items can be hidden with its own setting:
+
+| Setting                                | Hides                                       |
+| -------------------------------------- | ------------------------------------------- |
+| `renpyWarp.statusBar.showSdk`          | The Ren'Py SDK version                      |
+| `renpyWarp.statusBar.showFollowCursor` | The _Follow Cursor_ toggle and direction    |
+| `renpyWarp.statusBar.showSyncCursor`   | The button that jumps to Ren'Py's line      |
+| `renpyWarp.statusBar.showSocketServer` | The button that starts the socket server    |
+| `renpyWarp.statusBar.showMessages`     | Short-lived messages, such as on connecting |
+
 ## SDK management
 
 The extension can manage versions of Ren'Py. Required versions will be
