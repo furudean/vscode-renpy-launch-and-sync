@@ -180,7 +180,6 @@ export async function has_current_rpe({
 	logger.debug("supports libs:", supports_libs)
 
 	for (const file of files) {
-		if (!file.includes(project_root)) continue
 		const basename = path.basename(file)
 		const dirname = path.dirname(file)
 		logger.debug("basename:", basename)
