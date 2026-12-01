@@ -58,7 +58,7 @@
 		"esbuild": "^0.28.2",
 		"esbuild-plugin-copy": "^2.1.1",
 		"eslint": "^10.0.0",
-		"eslint-config-prettier": "^10.1.8",
+		"eslint-config-prettier": "^10.1.9",
 		"fast-check": "^4.10.2",
 		"globals": "^17.0.0",
 		"ovsx": "^1.2.0",
