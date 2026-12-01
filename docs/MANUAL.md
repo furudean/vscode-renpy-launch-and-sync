@@ -7,7 +7,8 @@ This manual doesn't list every command and setting. For the full reference,
 including keybinds, open the extension's _Feature Contributions_ tab in Visual
 Studio Code.
 
-Ren'Py Launch and Sync is maintained by furudean (meri p).
+Ren'Py Launch and Sync is maintained by
+[furudean (meri p)](https://www.himawari.fun/).
 
 ## Version support
 
@@ -39,8 +40,6 @@ Ren'Py 7.x versions may work, but no support will be provided.
    installed in the project. Most features, like _Follow Cursor_, warping in
    place, and stepping, depend on them. This choice is stored in the
    `renpyWarp.renpyExtensionsEnabled` setting.
-
-The game should have been started. Setup is complete.
 
 ### After setup
 
