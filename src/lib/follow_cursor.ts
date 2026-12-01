@@ -328,6 +328,7 @@ export class FollowCursorService {
 	private context: vscode.ExtensionContext
 	private status_bar: StatusBar
 	private text_editor_handle: vscode.Disposable | undefined
+	private watched = new WeakSet<AnyProcess>()
 
 	enabled = false
 	active_process: AnyProcess | undefined
@@ -393,12 +394,16 @@ export class FollowCursorService {
 		this.active_process = process
 		this.enabled = true
 
-		process.once("exit", () => {
-			last_warps.delete(process.pid)
-			refusing.delete(process.pid)
+		if (!this.watched.has(process)) {
+			this.watched.add(process)
 
-			if (this.active_process === process) this.detach()
-		})
+			process.once("exit", () => {
+				last_warps.delete(process.pid)
+				refusing.delete(process.pid)
+
+				if (this.active_process === process) this.detach()
+			})
+		}
 
 		this.text_editor_handle?.dispose()
 		this.text_editor_handle = vscode.window.onDidChangeTextEditorSelection(
