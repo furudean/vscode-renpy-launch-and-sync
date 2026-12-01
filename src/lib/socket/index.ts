@@ -491,6 +491,7 @@ export class WarpSocketService {
 				if (picked === "Always ignore") {
 					this.deny_processes.add(socket_pid)
 					await set_config("autoConnectExternalProcesses", "Never connect")
+					return undefined
 				}
 			} else if (auto_connect_setting === "Never connect") {
 				this.deny_processes.add(socket_pid)
