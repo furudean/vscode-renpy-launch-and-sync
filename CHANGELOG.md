@@ -17,6 +17,9 @@ All notable changes to this project will be documented in this file.
   preview
 - Added `renpyWarp.statusBar.*` settings to hide each group of status bar
   items
+- Fixed _Open the Ren'Py launcher_ doing nothing on Windows
+- Fixed _Always ignore_ not behaving
+- Fixed the installed Ren'Py extension being missed by a scan on Windows
 
 ## 5.1.0 - 2026-11-10
 
