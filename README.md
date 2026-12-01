@@ -1,4 +1,4 @@
-<img src="images/eileen.png" alt="Ren'Py Launch and Sync icon" width="128" align="right">
+<img src="images/eileen.png" alt="Ren'Py Launch and Sync icon" width="128">
 
 # Ren'Py Launch and Sync
 
