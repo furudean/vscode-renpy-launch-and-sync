@@ -318,9 +318,9 @@ The extension writes files in your project in order to provide functionality.
 
 | File                                                        | Purpose                                   |
 | ----------------------------------------------------------- | ----------------------------------------- |
-| game/libs/vscode_renpy_warp_\<version\>_\<checksum\>.rpe.py | The RPE on Ren'Py 8.4+                    |
-| game/vscode_renpy_warp_\<version\>_\<checksum\>.rpe.py      | The RPE on Ren'Py 8.3                     |
-| game/vscode_renpy_warp_\<version\>_\<checksum\>.rpe         | The RPE on Ren'Py 8.1 and 8.2             |
+| game/libs/vscode_renpy_warp_\<version\>_\<checksum\>.rpe.py | Ren'Py extension on Ren'Py 8.4+           |
+| game/vscode_renpy_warp_\<version\>_\<checksum\>.rpe.py      | Ren'Py extension on Ren'Py 8.3            |
+| game/vscode_renpy_warp_\<version\>_\<checksum\>.rpe         | Ren'Py extension on Ren'Py 8.1 and 8.2    |
 | .renpy-version                                              | Stores your Ren'Py SDK version preference |
 
 .rpe is a zip archive with the RPE source as its `autorun.py`. On Ren'Py 8.3+,
@@ -396,7 +396,7 @@ Ren'Py's own console.
 
 SDKs are downloaded over HTTPS from https://www.renpy.org/dl/. After
 downloading, the extension compares the archive's MD5 checksum against the
-`checksums.txt` file published next to it, and deletes the archive if they don't
+`checksums.txt` file published next to it, and stops if they don't
 match. If no `checksums.txt` exists for a version, the check is skipped.
 
 ## Troubleshooting
