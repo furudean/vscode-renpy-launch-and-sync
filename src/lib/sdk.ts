@@ -19,7 +19,7 @@ import {
 	list_nightly_sdks,
 	list_remote_sdks,
 	RemoteSdk,
-	semver_compare,
+	semver_compare_desc,
 	sort_remote_sdks
 } from "./api"
 
@@ -253,7 +253,7 @@ export async function list_known_versions(
 	const listed = new Set(versions.map((v) => v.name))
 	const unlisted = [...downloaded]
 		.filter((name) => !listed.has(name))
-		.sort(semver_compare)
+		.sort(semver_compare_desc)
 		.map((name) => ({ name, nightly: name.includes("+nightly") }))
 
 	return [...versions, ...unlisted].map((v) => ({
@@ -269,7 +269,7 @@ export async function list_known_versions(
 function highest_patch_per_minor(sdks: RemoteSdk[]): RemoteSdk[] {
 	return Array.from(
 		sdks
-			.filter((sdk) => semver_compare(sdk.name, "7.0.0") <= 0)
+			.filter((sdk) => semver_compare_desc(sdk.name, "7.0.0") <= 0)
 			.reduce((map, sdk) => {
 				const minor = `${sdk.semver!.major}.${sdk.semver!.minor}`
 				const existing = map.get(minor)
@@ -614,7 +614,7 @@ export async function prompt_sdk_quick_pick(
 			items.push(
 				...downloaded_sdks
 					.filter((p) => not_current(basename(p)))
-					.sort((a, b) => semver_compare(basename(a), basename(b)))
+					.sort((a, b) => semver_compare_desc(basename(a), basename(b)))
 					.map((p) => version_item(basename(p), { sdk_path: p }))
 			)
 		} else {

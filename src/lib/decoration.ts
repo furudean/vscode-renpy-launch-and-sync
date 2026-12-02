@@ -1,10 +1,10 @@
 import * as vscode from "vscode"
 import { AnyProcess } from "./process"
-import path from "upath"
 import { get_config } from "./config"
 import { CurrentLineSocketMessage } from "./socket"
 import { realpath } from "node:fs/promises"
 import { get_logger } from "./log"
+import { is_same_path } from "./path"
 import { said_range } from "./dialogue"
 import { dialogue_range } from "./mark"
 import { get_statements, reported_position } from "./script"
@@ -99,7 +99,7 @@ export class DecorationService {
 
 			if (editor_path) {
 				for (const [, state] of this.state) {
-					if (path.relative(editor_path, state.path) !== "") continue
+					if (!is_same_path(editor_path, state.path)) continue
 
 					const { line, dialogue } = reported_position(
 						editor.document,

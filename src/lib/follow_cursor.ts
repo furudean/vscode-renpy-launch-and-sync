@@ -114,9 +114,7 @@ function is_at_renpy_cursor(
 
 	const document = editor.document
 
-	if (
-		path.normalize(document.uri.fsPath) !== path.normalize(last_cursor.path)
-	) {
+	if (!is_same_path(document.uri.fsPath, last_cursor.path)) {
 		return false
 	}
 
@@ -145,11 +143,7 @@ export function has_cursor_drifted(
 	const last_cursor = rp.last_cursor
 
 	// syncing would open the file ren'py is in
-	if (
-		!editor ||
-		path.normalize(editor.document.uri.fsPath) !==
-			path.normalize(last_cursor.path)
-	) {
+	if (!editor || !is_same_path(editor.document.uri.fsPath, last_cursor.path)) {
 		return true
 	}
 
@@ -177,10 +171,7 @@ function reveal_renpy_cursor(rp: AnyProcess, editor: vscode.TextEditor): void {
 
 	// opening the file ren'py happens to be in would take the user off
 	// whatever they were working on
-	if (
-		path.normalize(editor.document.uri.fsPath) !==
-		path.normalize(last_cursor.path)
-	) {
+	if (!is_same_path(editor.document.uri.fsPath, last_cursor.path)) {
 		return
 	}
 

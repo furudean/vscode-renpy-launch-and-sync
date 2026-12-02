@@ -218,7 +218,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
 	)
 
 	register_commands(context, pm, status_bar, follow_cursor, wss)
-	const debug_provider = register_debugger(context, pm, status_bar, wss)
+	const debug_provider = register_debugger(context, pm, wss)
 	register_handlers(context, pm, wss)
 
 	if (get_config("renpyExtensionsEnabled") === "Enabled") {

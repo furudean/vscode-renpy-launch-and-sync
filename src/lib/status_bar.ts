@@ -5,7 +5,7 @@ import { get_logger } from "./log"
 import { find_project_root } from "./sh"
 import tildify from "tildify"
 import { ProjectSdk, resolve_project_sdk } from "./sdk"
-import { shrink_path } from "./path"
+import { is_same_path, shrink_path } from "./path"
 import { direction_info, FollowCursorDirection } from "./follow_cursor"
 import type { CurrentLineSocketMessage } from "./socket"
 
@@ -47,8 +47,7 @@ export class StatusBar {
 		follow_cursor_direction: "game_to_script" as FollowCursorDirection,
 		is_follow_cursor_flashing: false,
 		drifted_cursor: undefined as CurrentLineSocketMessage | undefined,
-		message: undefined as string | undefined,
-		message_level: undefined as number | undefined
+		message: undefined as string | undefined
 	}
 
 	private sdk: ProjectSdk | undefined
@@ -155,10 +154,8 @@ export class StatusBar {
 		if ("running_processes" in incoming_state) this.refresh_sdk()
 	}
 
-	notify(message: string, level = 0) {
-		if (level >= (this.state.message_level ?? -1)) {
-			this.update(() => ({ message, message_level: level }))
-		}
+	notify(message: string) {
+		this.update(() => ({ message }))
 	}
 
 	flash_follow_cursor() {
@@ -211,8 +208,7 @@ export class StatusBar {
 		if (can_follow && drifted && get_setting("showSyncCursor")) {
 			const editor_path = vscode.window.activeTextEditor?.document.uri.fsPath
 			const same_file =
-				editor_path !== undefined &&
-				path.normalize(editor_path) === path.normalize(drifted.path)
+				editor_path !== undefined && is_same_path(editor_path, drifted.path)
 			const label = same_file
 				? `Ln ${drifted.line}`
 				: `${path.basename(drifted.relative_path)}:${drifted.line}`
@@ -288,12 +284,13 @@ export class StatusBar {
 				const display = sdk.version.display
 				const short_location = shrink_path(location, 32)
 
+				const storage = this.context.globalStorageUri.fsPath
+				const from_storage = path.relative(storage, sdk.path)
+				const downloaded =
+					!from_storage.startsWith("..") && !path.isAbsolute(from_storage)
+
 				// the extension's own downloads go by version alone
-				if (
-					path
-						.toUnix(sdk.path)
-						.includes("/globalStorage/paisleysoftworks.renpywarp/")
-				) {
+				if (downloaded) {
 					this.sdk_bar.text = `$(warp-renpy) ${display}`
 				} else if (path.basename(sdk.path) === display) {
 					this.sdk_bar.text = `$(warp-renpy) ${short_location}`

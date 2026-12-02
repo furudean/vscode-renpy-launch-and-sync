@@ -58,7 +58,7 @@ function fix_broken_semver(name: string): string {
 	return name
 }
 
-export function semver_compare(a: string, b: string): number {
+export function semver_compare_desc(a: string, b: string): number {
 	const semver_a = semver_parse(fix_broken_semver(a))
 	const semver_b = semver_parse(fix_broken_semver(b))
 
@@ -75,7 +75,7 @@ export function semver_compare(a: string, b: string): number {
 }
 
 export function sort_remote_sdks(a: RemoteSdk, b: RemoteSdk): number {
-	return semver_compare(a.name, b.name)
+	return semver_compare_desc(a.name, b.name)
 }
 
 interface Channels {
@@ -96,7 +96,9 @@ export function drop_unreleased(
 	sdks: RemoteSdk[],
 	stable_version: string
 ): RemoteSdk[] {
-	return sdks.filter((sdk) => semver_compare(sdk.name, stable_version) >= 0)
+	return sdks.filter(
+		(sdk) => semver_compare_desc(sdk.name, stable_version) >= 0
+	)
 }
 
 export async function list_remote_sdks(

@@ -4,7 +4,6 @@ import { get_logger } from "./log"
 import { ProcessManager } from "./process"
 import { WarpSocketService } from "./socket"
 import { uninstall_rpes, update_existing_rpes } from "./rpe"
-import { get_sdk_path } from "./sdk"
 import { find_projects_in_workspaces, invalidate_projects } from "./project"
 
 const logger = get_logger()
@@ -57,11 +56,8 @@ export function register_handlers(
 		if (!extensions_enabled) {
 			wss.close()
 
-			const sdk_path = await get_sdk_path(context, false)
-			if (sdk_path) {
-				for (const folder of vscode.workspace.workspaceFolders ?? []) {
-					await uninstall_rpes(folder.uri)
-				}
+			for (const folder of vscode.workspace.workspaceFolders ?? []) {
+				await uninstall_rpes(folder.uri)
 			}
 
 			return

@@ -26,6 +26,7 @@ import sys
 import textwrap
 import threading
 import traceback
+from collections import deque
 from pathlib import Path
 from time import sleep
 
@@ -522,12 +523,12 @@ def own_main_thread_queue():
     return renpy.version_tuple < (8, 3)
 
 
-_main_thread_queue = []
+_main_thread_queue = deque()
 
 
 def drain_main_thread_queue():
     while _main_thread_queue:
-        fn, args = _main_thread_queue.pop(0)
+        fn, args = _main_thread_queue.popleft()
         fn(*args)
 
 
@@ -866,8 +867,7 @@ def socket_producer(connection):
         try:
             send(message)
         except ConnectionClosed:
-            # socket is closed, remove the callback
-            renpy.config.all_character_callbacks.remove(fn)
+            pass
 
     renpy.config.all_character_callbacks.append(fn)
 
@@ -875,12 +875,19 @@ def socket_producer(connection):
         try:
             send({"type": "current_label", "label": name})
         except ConnectionClosed:
-            # socket is closed, remove the callback
-            renpy.config.label_callbacks.remove(label_callback)
+            pass
 
     renpy.config.label_callbacks.append(label_callback)
 
-    send({"type": "list_labels", "labels": list(renpy.exports.get_all_labels())})
+    def remove_callbacks():
+        for callbacks, callback in (
+            (renpy.config.all_character_callbacks, fn),
+            (renpy.config.label_callbacks, label_callback),
+        ):
+            if callback in callbacks:
+                callbacks.remove(callback)
+
+    return remove_callbacks
 
 
 def socket_service(path, version, checksum):
@@ -945,13 +952,16 @@ def socket_service(path, version, checksum):
         invoke_in_main_thread(set_window_title, True)
 
         stop = False
+        remove_callbacks = socket_producer(connection)
 
         try:
-            socket_producer(connection)
+            labels = list(renpy.exports.get_all_labels())
+            socket_send({"type": "list_labels", "labels": labels}, connection)
             socket_listener(connection)
         except ConnectionClosed as e:
             stop = quitting or not e.reconnect
         finally:
+            invoke_in_main_thread(remove_callbacks)
             renpy.config.quit_callbacks.remove(renpy_warp_quit_callback)
             renpy.config.quit_action = original_quit_action
 

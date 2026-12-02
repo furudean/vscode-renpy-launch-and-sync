@@ -19,14 +19,12 @@ export class ProcessManager {
 	off = this.emitter.off.bind(this.emitter)
 	once = this.emitter.once.bind(this.emitter)
 
-	constructor() {}
+	get length() {
+		return this.processes.size
+	}
 
 	[Symbol.iterator]() {
 		return this.processes.values()
-	}
-
-	get length() {
-		return this.processes.size
 	}
 
 	add(process: AnyProcess): void {

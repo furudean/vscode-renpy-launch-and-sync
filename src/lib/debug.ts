@@ -75,7 +75,6 @@ export interface RenpyDebugConfiguration extends vscode.DebugConfiguration {
 interface DebugSessionDeps {
 	context: vscode.ExtensionContext
 	pm: ProcessManager
-	status_bar: StatusBar
 	wss: WarpSocketService
 }
 
@@ -382,7 +381,6 @@ class RenpyDebugAdapterDescriptorFactory
 export class RenpyDebugSession extends DebugSession {
 	private context: vscode.ExtensionContext
 	private pm: ProcessManager
-	private status_bar: StatusBar
 	private wss: WarpSocketService
 	private session: vscode.DebugSession
 
@@ -395,7 +393,6 @@ export class RenpyDebugSession extends DebugSession {
 	constructor({
 		context,
 		pm,
-		status_bar,
 		wss,
 		session
 	}: DebugSessionDeps & { session: vscode.DebugSession }) {
@@ -403,7 +400,6 @@ export class RenpyDebugSession extends DebugSession {
 
 		this.context = context
 		this.pm = pm
-		this.status_bar = status_bar
 		this.wss = wss
 		this.session = session
 	}
@@ -888,10 +884,9 @@ async function attach_to(
 export function register_debugger(
 	context: vscode.ExtensionContext,
 	pm: ProcessManager,
-	status_bar: StatusBar,
 	wss: WarpSocketService
 ): RenpyDebugConfigurationProvider {
-	const deps: DebugSessionDeps = { context, pm, status_bar, wss }
+	const deps: DebugSessionDeps = { context, pm, wss }
 	const provider = new RenpyDebugConfigurationProvider(context, pm)
 
 	// every process the extension tracks gets a session, whether a command

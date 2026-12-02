@@ -339,10 +339,18 @@ async function unpack_sdk_archive(archive_path: string, sdk_name: string) {
 	const sdk_folder_path = path.join(zip_path, files[0].name)
 	const final_path = path.join(root, sdk_name)
 	await rm(final_path, { recursive: true, force: true })
-	await cp(sdk_folder_path, final_path, {
-		recursive: true,
-		force: true
-	})
+
+	try {
+		await rename(sdk_folder_path, final_path)
+	} catch (error) {
+		// windows refuses a rename while something, often a virus scanner,
+		// holds a file open inside
+		const code = (error as NodeJS.ErrnoException).code
+		if (code !== "EPERM" && code !== "EACCES" && code !== "EBUSY") throw error
+
+		await cp(sdk_folder_path, final_path, { recursive: true, force: true })
+	}
+
 	await rm(zip_path, { recursive: true, force: true })
 	await rm(archive_path)
 	return final_path

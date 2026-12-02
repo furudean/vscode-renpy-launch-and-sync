@@ -321,9 +321,6 @@ export function get_commands(
 		},
 
 		"renpyWarp.uninstallRpe": async () => {
-			const sdk_path = await get_sdk_path(context, false)
-			if (!sdk_path) return
-
 			for (const folder of vscode.workspace.workspaceFolders ?? []) {
 				await uninstall_rpes(folder.uri)
 			}

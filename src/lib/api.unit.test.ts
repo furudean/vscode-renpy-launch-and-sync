@@ -8,7 +8,7 @@ import {
 	get_sum_for_sdk,
 	list_nightly_sdks,
 	list_remote_sdks,
-	semver_compare
+	semver_compare_desc
 } from "./api.ts"
 
 const fixtures = join(
@@ -137,8 +137,8 @@ describe("list_nightly_sdks", () => {
 	})
 })
 
-describe("semver_compare", () => {
-	const sorted = (names: string[]) => [...names].sort(semver_compare)
+describe("semver_compare_desc", () => {
+	const sorted = (names: string[]) => [...names].sort(semver_compare_desc)
 
 	test("orders versions descending", () => {
 		assert.deepEqual(sorted(["7.8.7", "8.5.3", "8.4.0"]), [

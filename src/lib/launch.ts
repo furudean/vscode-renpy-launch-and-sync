@@ -206,9 +206,9 @@ export async function launch_renpy({
 		{
 			title: intent ?? "Starting Ren'Py...",
 			location: vscode.ProgressLocation.Notification,
-			cancellable: true
+			cancellable: false
 		},
-		async (_, cancel) => {
+		async () => {
 			logger.info("spawning process:", cmds.map((k) => `"${k}"`).join(" "))
 
 			const process = child_process.spawn(cmds[0], cmds.slice(1), {
@@ -230,10 +230,6 @@ export async function launch_renpy({
 				process,
 				project_root,
 				nonce
-			})
-
-			cancel.onCancellationRequested(() => {
-				rpp.kill()
 			})
 
 			if (!register) return rpp
@@ -276,54 +272,52 @@ export async function launch_sdk({
 	sdk_path: string
 	executable: string[]
 }): Promise<void> {
-	{
-		return await vscode.window.withProgress(
-			{
-				title: "Opening Ren'Py launcher",
-				location: vscode.ProgressLocation.Notification,
-				cancellable: false
-			},
-			async () => {
-				const process_env: Record<string, string | undefined> = {
-					RENPY_VSCODE: await get_editor_cli_path(),
-					...process.env,
-					// see: https://www.renpy.org/doc/html/editor.html
-					RENPY_EDIT_PY: await get_editor_path(sdk_path)
-				}
-
-				// write workspace projects to projects.txt in the ren'py projects
-				// directory so they show up in the launcher alongside existing projects
-				const projects = await find_projects_in_workspaces()
-				if (projects.length > 0) {
-					await register_workspace_projects_with_launcher(projects, sdk_path)
-				}
-
-				const pp = child_process.spawn(executable[0], executable.slice(1), {
-					env: process_env,
-					detached: true,
-					stdio: ["ignore", "pipe", "pipe"]
-				})
-				pp.on("error", (e) => {
-					logger.error("process error:", e)
-				})
-
-				// the launcher is never a tracked process, so it has no debug
-				// console of its own to write to
-				const on_line = (line: string) =>
-					logger.debug(`launcher ${pp.pid} >`, line)
-				if (pp.stdout) createInterface({ input: pp.stdout }).on("line", on_line)
-				if (pp.stderr) createInterface({ input: pp.stderr }).on("line", on_line)
-
-				pp.on("close", (code) => {
-					logger.info(`launcher process ${pp.pid} exited with code ${code}`)
-				})
-
-				if (!pp.pid) {
-					throw new Error("failed to start process")
-				}
-
-				logger.info("successfully spawned launcher process", pp.pid)
+	return await vscode.window.withProgress(
+		{
+			title: "Opening Ren'Py launcher",
+			location: vscode.ProgressLocation.Notification,
+			cancellable: false
+		},
+		async () => {
+			const process_env: Record<string, string | undefined> = {
+				RENPY_VSCODE: await get_editor_cli_path(),
+				...process.env,
+				// see: https://www.renpy.org/doc/html/editor.html
+				RENPY_EDIT_PY: await get_editor_path(sdk_path)
 			}
-		)
-	}
+
+			// write workspace projects to projects.txt in the ren'py projects
+			// directory so they show up in the launcher alongside existing projects
+			const projects = await find_projects_in_workspaces()
+			if (projects.length > 0) {
+				await register_workspace_projects_with_launcher(projects, sdk_path)
+			}
+
+			const pp = child_process.spawn(executable[0], executable.slice(1), {
+				env: process_env,
+				detached: true,
+				stdio: ["ignore", "pipe", "pipe"]
+			})
+			pp.on("error", (e) => {
+				logger.error("process error:", e)
+			})
+
+			// the launcher is never a tracked process, so it has no debug
+			// console of its own to write to
+			const on_line = (line: string) =>
+				logger.debug(`launcher ${pp.pid} >`, line)
+			if (pp.stdout) createInterface({ input: pp.stdout }).on("line", on_line)
+			if (pp.stderr) createInterface({ input: pp.stderr }).on("line", on_line)
+
+			pp.on("close", (code) => {
+				logger.info(`launcher process ${pp.pid} exited with code ${code}`)
+			})
+
+			if (!pp.pid) {
+				throw new Error("failed to start process")
+			}
+
+			logger.info("successfully spawned launcher process", pp.pid)
+		}
+	)
 }

@@ -131,8 +131,6 @@ export async function install_rpe({
 export async function update_existing_rpes(context: vscode.ExtensionContext) {
 	const projects = await find_projects_in_workspaces()
 
-	if (!projects) return
-
 	for (const project of projects) {
 		const any_rpe = (await list_project_rpes(project)).length > 0
 
