@@ -2,7 +2,7 @@ import * as vscode from "vscode"
 import { AnyProcess } from "./process"
 import path from "upath"
 import { get_config } from "./config"
-import { AnySocketMessage, CurrentLineSocketMessage } from "./socket"
+import { CurrentLineSocketMessage } from "./socket"
 import { realpath } from "node:fs/promises"
 import { get_logger } from "./log"
 import { said_range } from "./dialogue"
@@ -127,7 +127,7 @@ export class DecorationService {
 	}
 
 	track(process: AnyProcess) {
-		process.on("socketMessage", (message: AnySocketMessage) => {
+		process.on("socketMessage", (message) => {
 			if (message.type === "current_line") {
 				this.state.set(process.pid, message)
 				this.update_decorations().catch(logger.error)

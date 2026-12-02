@@ -172,7 +172,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
 	}
 
 	let pm_init = false
-	pm.on("exit", (rpp: AnyProcess) => {
+	pm.on("exit", (rpp) => {
 		sync_process_count()
 		refresh_cursor_drift()
 
@@ -185,7 +185,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
 			follow(active_target_process(pm)).catch((error) => logger.error(error))
 		}
 	})
-	pm.on("attach", async (rpp: AnyProcess) => {
+	pm.on("attach", async (rpp) => {
 		sync_process_count()
 
 		ds.track(rpp)

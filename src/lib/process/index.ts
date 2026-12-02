@@ -17,6 +17,15 @@ export const logger = get_logger()
 
 const BACKLOG_LINES = 1000
 
+interface ProcessEvents {
+	exit: []
+	socketMessage: [message: AnySocketMessage]
+	cursorChange: []
+	canStepChange: [can_step: boolean]
+	warped: []
+	output: [line: string]
+}
+
 interface UnmanagedProcessOptions {
 	pid: number
 	project_root: string
@@ -39,7 +48,7 @@ export class UnmanagedProcess {
 	private warps_sent = 0
 	private warp_generation = 0
 
-	private emitter = new EventEmitter()
+	private emitter = new EventEmitter<ProcessEvents>()
 	emit = this.emitter.emit.bind(this.emitter)
 	on = this.emitter.on.bind(this.emitter)
 	off = this.emitter.off.bind(this.emitter)
@@ -62,7 +71,7 @@ export class UnmanagedProcess {
 				this.emit("exit")
 			}
 
-			this.on("socketMessage", (message: AnySocketMessage) => {
+			this.on("socketMessage", (message) => {
 				if (message.type === "close" && !message.reconnect) exited()
 			})
 
@@ -71,9 +80,9 @@ export class UnmanagedProcess {
 			}, 1000)
 		}
 
-		this.on("socketMessage", (message: AnySocketMessage) => {
+		this.on("socketMessage", (message) => {
 			if (message.type === "list_labels") {
-				this.labels = message.labels as string[]
+				this.labels = message.labels
 			}
 			if (message.type === "current_line" && !this.is_late(message)) {
 				this.last_cursor = message

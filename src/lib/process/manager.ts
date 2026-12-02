@@ -4,10 +4,15 @@ import { get_logger } from "../log"
 
 const logger = get_logger()
 
+interface ProcessManagerEvents {
+	attach: [process: AnyProcess]
+	exit: [process: AnyProcess]
+}
+
 export class ProcessManager {
 	private processes = new Map<number, AnyProcess>()
 
-	private emitter = new EventEmitter()
+	private emitter = new EventEmitter<ProcessManagerEvents>()
 	private emit = this.emitter.emit.bind(this.emitter)
 	on = this.emitter.on.bind(this.emitter)
 	off = this.emitter.off.bind(this.emitter)
