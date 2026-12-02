@@ -6,7 +6,7 @@ import {
 	has_cursor_drifted,
 	sync_target
 } from "./lib/follow_cursor"
-import { get_logger } from "./lib/log"
+import { get_logger, show_error_with_logs } from "./lib/log"
 import { get_config, init_config_cache } from "./lib/config"
 import { StatusBar } from "./lib/status_bar"
 import {
@@ -224,17 +224,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
 	if (get_config("renpyExtensionsEnabled") === "Enabled") {
 		update_existing_rpes(context).catch((error) => {
 			logger.error(error)
-			vscode.window
-				.showErrorMessage(
-					"Failed to install/update RPE on startup",
-					"Logs",
-					"OK"
-				)
-				.then((selection) => {
-					if (selection === "Logs") {
-						logger.show()
-					}
-				})
+			void show_error_with_logs("Failed to install/update RPE on startup", "OK")
 		})
 
 		if (get_config("autoStartSocketServer")) {

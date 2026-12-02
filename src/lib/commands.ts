@@ -18,7 +18,7 @@ import {
 } from "./process"
 import { StatusBar } from "./status_bar"
 import { FollowCursorService, sync_target } from "./follow_cursor"
-import { get_logger } from "./log"
+import { get_logger, show_error_with_logs } from "./log"
 import { is_system_label } from "./label"
 import { get_statements, warp_refusal, warp_target } from "./script"
 import path from "upath"
@@ -70,12 +70,7 @@ export function get_commands(
 				})
 			} catch (error: unknown) {
 				logger.error(error as Error)
-				vscode.window
-					.showErrorMessage("Failed to warp to line", "OK", "Open Output")
-					.then((selection) => {
-						if (selection !== "Open Output") return
-						logger.show()
-					})
+				void show_error_with_logs("Failed to warp to line", "OK")
 			}
 		},
 
@@ -114,6 +109,23 @@ export function get_commands(
 			quick_pick.ignoreFocusOut = new_process // focus might be lost on new process
 			quick_pick.keepScrollPosition = true
 
+			const move_up_button: vscode.QuickInputButton = {
+				iconPath: new vscode.ThemeIcon("arrow-up"),
+				tooltip: "Move up"
+			}
+			const move_down_button: vscode.QuickInputButton = {
+				iconPath: new vscode.ThemeIcon("arrow-down"),
+				tooltip: "Move down"
+			}
+			const remove_favorite_button: vscode.QuickInputButton = {
+				iconPath: new vscode.ThemeIcon("star-full"),
+				tooltip: "Remove favorite"
+			}
+			const make_favorite_button: vscode.QuickInputButton = {
+				iconPath: new vscode.ThemeIcon("star"),
+				tooltip: "Make favorite"
+			}
+
 			function map_label(label: string): vscode.QuickPickItem {
 				const is_favorite = favorites.includes(label)
 				const fav_index = favorites.indexOf(label)
@@ -123,25 +135,11 @@ export function get_commands(
 				const buttons: vscode.QuickInputButton[] = []
 
 				if (is_favorite) {
-					if (!is_first)
-						buttons.push({
-							iconPath: new vscode.ThemeIcon("arrow-up"),
-							tooltip: "Move up"
-						})
-					if (!is_last)
-						buttons.push({
-							iconPath: new vscode.ThemeIcon("arrow-down"),
-							tooltip: "Move down"
-						})
-					buttons.push({
-						iconPath: new vscode.ThemeIcon("star-full"),
-						tooltip: "Remove favorite"
-					})
+					if (!is_first) buttons.push(move_up_button)
+					if (!is_last) buttons.push(move_down_button)
+					buttons.push(remove_favorite_button)
 				} else {
-					buttons.push({
-						iconPath: new vscode.ThemeIcon("star"),
-						tooltip: "Make favorite"
-					})
+					buttons.push(make_favorite_button)
 				}
 
 				return {
@@ -188,20 +186,20 @@ export function get_commands(
 			quick_pick.onDidTriggerItemButton(async (e) => {
 				const label = e.item.label
 				const fav_index = favorites.indexOf(label)
-				const is_favorite = fav_index !== -1
 
-				if (e.button.tooltip === "Move up" && fav_index > 0) {
+				if (e.button === move_up_button && fav_index > 0) {
 					favorites.splice(fav_index, 1)
 					favorites.splice(fav_index - 1, 0, label)
 				} else if (
-					e.button.tooltip === "Move down" &&
+					e.button === move_down_button &&
+					fav_index !== -1 &&
 					fav_index < favorites.length - 1
 				) {
 					favorites.splice(fav_index, 1)
 					favorites.splice(fav_index + 1, 0, label)
-				} else if (is_favorite) {
+				} else if (e.button === remove_favorite_button && fav_index !== -1) {
 					favorites.splice(fav_index, 1)
-				} else {
+				} else if (e.button === make_favorite_button && fav_index === -1) {
 					favorites.push(label)
 				}
 
@@ -416,16 +414,7 @@ export function get_commands(
 				await show_file(lint_txt)
 			} catch (error: unknown) {
 				logger.error(error as Error)
-				vscode.window
-					.showErrorMessage(
-						"Failed to lint project. Check the output for more details.",
-						"OK",
-						"Open Output"
-					)
-					.then((selection) => {
-						if (selection !== "Open Output") return
-						logger.show()
-					})
+				void show_error_with_logs("Failed to lint project", "OK")
 			}
 		},
 
@@ -448,16 +437,7 @@ export function get_commands(
 				)
 			} catch (error: unknown) {
 				logger.error(error as Error)
-				vscode.window
-					.showErrorMessage(
-						"Failed to delete persistent data. Check the output for more details.",
-						"OK",
-						"Open Output"
-					)
-					.then((selection) => {
-						if (selection !== "Open Output") return
-						logger.show()
-					})
+				void show_error_with_logs("Failed to delete persistent data", "OK")
 			}
 		},
 		"renpyWarp.forceRecompile": async () => {
@@ -475,16 +455,7 @@ export function get_commands(
 				await wait_for_success(p)
 			} catch (error: unknown) {
 				logger.error(error as Error)
-				vscode.window
-					.showErrorMessage(
-						"Failed to recompile project. Check the output for more details.",
-						"OK",
-						"Open Output"
-					)
-					.then((selection) => {
-						if (selection !== "Open Output") return
-						logger.show()
-					})
+				void show_error_with_logs("Failed to recompile project", "OK")
 			}
 		},
 

@@ -72,6 +72,18 @@ async function remove_rpes(rpes: string[]): Promise<void> {
 	logger.info("uninstalled rpes:", rpes)
 }
 
+interface RpeLayout {
+	in_libs: boolean
+	extension: ".rpe" | ".rpe.py"
+}
+
+function rpe_layout(renpy_version: string): RpeLayout {
+	return {
+		in_libs: semver.gte(renpy_version, "8.4.0"),
+		extension: semver.gte(renpy_version, "8.3.0") ? ".rpe.py" : ".rpe"
+	}
+}
+
 export async function install_rpe({
 	executable,
 	project_root,
@@ -97,24 +109,18 @@ export async function install_rpe({
 		rpe_source
 	)}`
 
-	let file_path = path.join(project_root, "game/")
+	const layout = rpe_layout(version.semver)
+	const dir = path.join(project_root, "game", layout.in_libs ? "libs" : "")
+	const file_path = path.join(dir, file_base + layout.extension)
 
-	if (semver.gte(version.semver, "8.3.0")) {
-		if (semver.gte(version.semver, "8.4.0")) {
-			file_path = path.join(file_path, "libs/")
-			await mkdir_exist_ok(file_path)
-		}
+	if (layout.in_libs) await mkdir_exist_ok(dir)
 
-		file_path = path.join(file_path, `${file_base}.rpe.py`)
-
-		await fs.writeFile(file_path, rpe_source)
-	} else {
-		// ren'py before 8.3 only loads rpes zipped up with an autorun.py
-		file_path = path.join(file_path, `${file_base}.rpe`)
-
+	if (layout.extension === ".rpe") {
 		const zip = new AdmZip()
 		zip.addFile("autorun.py", rpe_source)
 		await fs.writeFile(file_path, zip.toBuffer())
+	} else {
+		await fs.writeFile(file_path, rpe_source)
 	}
 
 	logger.info("wrote rpe to", file_path)
@@ -184,19 +190,19 @@ export async function has_current_rpe({
 
 	if (semver.lt(renpy_version.semver, MIN_RPE_VERSION)) return false
 
-	const supports_rpe_py = semver.gte(renpy_version.semver, "8.3.0")
-	const supports_libs = semver.gte(renpy_version.semver, "8.4.0")
-	logger.debug("supports libs:", supports_libs)
+	const layout = rpe_layout(renpy_version.semver)
+	logger.debug("expected rpe layout:", layout)
 
 	for (const file of files) {
 		const basename = path.basename(file)
 		const in_libs = path.basename(path.dirname(file)) === "libs"
+		const extension = basename.endsWith(".rpe.py") ? ".rpe.py" : ".rpe"
 		logger.debug("basename:", basename)
 
-		// find mismatched feature support
-		if (supports_rpe_py && basename.endsWith(".rpe")) return false
-		if (!supports_rpe_py && basename.endsWith(".rpe.py")) return false
-		if (supports_libs !== in_libs) return false
+		// an rpe in the wrong place or form for this version gets reinstalled
+		if (extension !== layout.extension || in_libs !== layout.in_libs) {
+			return false
+		}
 
 		const match = basename.match(RPE_FILE_PATTERN)?.groups
 		logger.debug("match:", match)

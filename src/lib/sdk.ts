@@ -79,7 +79,9 @@ const SdkAction = {
 	Path: Symbol("Path"),
 	/** a version name, which may or may not be downloaded yet */
 	SelectVersion: Symbol("SelectVersion"),
-	SystemFilePicker: Symbol("SystemFilePicker")
+	SystemFilePicker: Symbol("SystemFilePicker"),
+	ShowAllVersions: Symbol("ShowAllVersions"),
+	ShowOlderNightlies: Symbol("ShowOlderNightlies")
 } as const
 
 type SdkAction = (typeof SdkAction)[keyof typeof SdkAction]
@@ -449,6 +451,19 @@ export async function prompt_sdk_quick_pick(
 	project_root?: string,
 	options: { unset?: boolean } = {}
 ): Promise<string | void> {
+	const show_directory_button: vscode.QuickInputButton = {
+		iconPath: new vscode.ThemeIcon("folder"),
+		tooltip: "Show directory"
+	}
+	const delete_button: vscode.QuickInputButton = {
+		iconPath: new vscode.ThemeIcon("trash"),
+		tooltip: "Delete"
+	}
+	const show_download_button: vscode.QuickInputButton = {
+		iconPath: new vscode.ThemeIcon("globe"),
+		tooltip: "Show download in browser"
+	}
+
 	load_cached_remote_catalog(context)
 
 	const version_file = await get_version_file_raw_value(project_root)
@@ -519,15 +534,9 @@ export async function prompt_sdk_quick_pick(
 		const buttons: vscode.QuickInputButton[] = []
 
 		if (opts.sdk_path) {
-			buttons.push(
-				{ iconPath: new vscode.ThemeIcon("folder"), tooltip: "Show directory" },
-				{ iconPath: new vscode.ThemeIcon("trash"), tooltip: "Delete" }
-			)
+			buttons.push(show_directory_button, delete_button)
 		} else if (opts.url) {
-			buttons.push({
-				iconPath: new vscode.ThemeIcon("globe"),
-				tooltip: "Show download in browser"
-			})
+			buttons.push(show_download_button)
 		}
 
 		const nightly_date = opts.nightly
@@ -579,12 +588,7 @@ export async function prompt_sdk_quick_pick(
 				iconPath: new vscode.ThemeIcon("check"),
 				action: SdkAction.Path,
 				path: current_sdk_path,
-				buttons: [
-					{
-						iconPath: new vscode.ThemeIcon("folder"),
-						tooltip: "Show directory"
-					}
-				]
+				buttons: [show_directory_button]
 			})
 		} else if (current_name) {
 			const remote = catalog?.all_valid_sdks.find(
@@ -639,7 +643,8 @@ export async function prompt_sdk_quick_pick(
 					: [
 							{
 								label: "Show all versions",
-								iconPath: new vscode.ThemeIcon("more")
+								iconPath: new vscode.ThemeIcon("more"),
+								action: SdkAction.ShowAllVersions
 							}
 						]),
 				{ label: "Nightly", kind: vscode.QuickPickItemKind.Separator },
@@ -650,7 +655,8 @@ export async function prompt_sdk_quick_pick(
 						? [
 								{
 									label: "Show older",
-									iconPath: new vscode.ThemeIcon("more")
+									iconPath: new vscode.ThemeIcon("more"),
+									action: SdkAction.ShowOlderNightlies
 								}
 							]
 						: [])
@@ -719,8 +725,8 @@ export async function prompt_sdk_quick_pick(
 	})
 
 	quick_pick.onDidTriggerItemButton(async (e) => {
-		switch (e.button.tooltip) {
-			case "Show directory": {
+		switch (e.button) {
+			case show_directory_button: {
 				if (!e.item.path) throw new Error("item path is undefined")
 				keep_open_through_external_focus_loss()
 				await vscode.commands.executeCommand(
@@ -729,21 +735,21 @@ export async function prompt_sdk_quick_pick(
 				)
 				break
 			}
-			case "Delete": {
+			case delete_button: {
 				if (!e.item.path) throw new Error("item path is undefined")
 				await uninstall_sdk(e.item.path, context)
 				downloaded_sdks = await list_downloaded_sdks(context)
 				render()
 				break
 			}
-			case "Show download in browser": {
+			case show_download_button: {
 				if (!e.item.url) throw new Error("item url is undefined")
 				keep_open_through_external_focus_loss()
 				await vscode.env.openExternal(vscode.Uri.parse(e.item.url.toString()))
 				break
 			}
 			default:
-				throw new Error(`unexpected button tooltip: ${e.button.tooltip}`)
+				throw new Error(`unexpected button: ${e.button.tooltip}`)
 		}
 	})
 
@@ -767,13 +773,13 @@ export async function prompt_sdk_quick_pick(
 			const selection = quick_pick.selectedItems[0]
 			if (!selection) return
 
-			if (!selection.action && selection.label === "Show all versions") {
+			if (selection.action === SdkAction.ShowAllVersions) {
 				expanded = true
 				render()
 				return
 			}
 
-			if (!selection.action && selection.label === "Show older") {
+			if (selection.action === SdkAction.ShowOlderNightlies) {
 				nightly_expanded = true
 				render()
 				return

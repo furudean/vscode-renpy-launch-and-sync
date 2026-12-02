@@ -1,6 +1,6 @@
 import * as vscode from "vscode"
 
-import { get_logger } from "../log"
+import { get_logger, show_error_with_logs } from "../log"
 import { createServer, Server } from "node:net"
 import { userInfo } from "node:os"
 import { chmod, lstat, mkdir, readdir, rm } from "node:fs/promises"
@@ -229,13 +229,7 @@ export class WarpSocketService {
 		socket_server.on("error", (error) => {
 			logger.error("socket server error:", error)
 
-			vscode.window
-				.showErrorMessage("Failed to start socket server.", "Logs", "OK")
-				.then((selection) => {
-					if (selection === "Logs") {
-						logger.show()
-					}
-				})
+			void show_error_with_logs("Failed to start socket server", "OK")
 			this.close()
 		})
 

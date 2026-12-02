@@ -1,6 +1,6 @@
 import { ExtensionContext } from "vscode"
 import * as vscode from "vscode"
-import { get_logger } from "./log"
+import { get_logger, show_error_with_logs } from "./log"
 import p_filter from "p-filter"
 import { path_is_sdk } from "./sdk"
 import { cp, mkdir, readdir, rename, rm } from "node:fs/promises"
@@ -38,20 +38,11 @@ async function with_retry_prompt<T>(
 			const message = `${failure_message}: ${error instanceof Error ? error.message : error}`
 
 			if (error instanceof ChecksumError) {
-				vscode.window
-					.showErrorMessage(message, "See logs")
-					.then((selection) => {
-						if (selection === "See logs") logger.show()
-					})
+				void show_error_with_logs(message)
 				return undefined
 			}
 
-			const selection = await vscode.window.showErrorMessage(
-				message,
-				"Retry",
-				"See logs"
-			)
-			if (selection === "See logs") logger.show()
+			const selection = await show_error_with_logs(message, "Retry")
 			if (selection !== "Retry") return undefined
 		}
 	}
