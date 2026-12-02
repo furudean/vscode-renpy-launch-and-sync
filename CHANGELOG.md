@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 6.0.0 - 2026-12-02
 
 - Minimum supported Visual Studio Code version is now 1.119.0.
 - Added a button to the status bar which runs `renpyWarp.syncCursorPosition`
