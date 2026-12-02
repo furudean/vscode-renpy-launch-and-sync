@@ -1415,7 +1415,7 @@ suite("renpyWarp", function () {
 					process: discovered,
 					timeout_ms: 20_000
 				})
-				assert.strictEqual(api.pm.get(discovered.pid), discovered)
+				assert.strictEqual(api.pm.find_by_pid(discovered.pid), discovered)
 
 				await discovered.kill()
 				await (launched as ManagedProcess).wait_for_exit()

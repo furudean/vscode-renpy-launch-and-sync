@@ -228,7 +228,8 @@ export async function launch_renpy({
 
 			const rpp = new ManagedProcess({
 				process,
-				project_root
+				project_root,
+				nonce
 			})
 
 			cancel.onCancellationRequested(() => {
@@ -239,7 +240,7 @@ export async function launch_renpy({
 
 			rpp.debug_session_id = debug_session_id
 
-			pm.add(nonce, rpp)
+			pm.add(rpp)
 
 			return rpp
 		}

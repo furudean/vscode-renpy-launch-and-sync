@@ -328,9 +328,7 @@ export class WarpSocketService {
 
 	/** the process this extension launched under `nonce`, if there is one */
 	private get_managed_process(nonce?: number): ManagedProcess | undefined {
-		const rpp = nonce === undefined ? undefined : this.pm.get(nonce)
-
-		return rpp instanceof ManagedProcess ? rpp : undefined
+		return nonce === undefined ? undefined : this.pm.find_by_nonce(nonce)
 	}
 
 	private handle_socket_connection(
@@ -518,7 +516,7 @@ export class WarpSocketService {
 	}): AnyProcess {
 		logger.info(`socket server discovered unmanaged process ${pid}`)
 
-		const existing = this.pm.get(pid)
+		const existing = this.pm.find_by_pid(pid)
 
 		if (existing) {
 			logger.info("has existing process, reusing it")
@@ -534,7 +532,7 @@ export class WarpSocketService {
 			logger.info(`external process ${pid} exited`)
 		})
 
-		this.pm.add(pid, rpp)
+		this.pm.add(rpp)
 
 		if (this.context.globalState.get("hideExternalProcessConnected")) {
 			this.status_bar.notify(`$(plug) Connected to Ren'Py process ${pid}`)

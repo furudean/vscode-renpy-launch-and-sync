@@ -328,17 +328,20 @@ export class UnmanagedProcess {
 	}
 }
 
-interface ManagedProcessOptions extends Omit<UnmanagedProcessOptions, "pid"> {
+interface ManagedProcessOptions {
 	process: ChildProcess
+	project_root: string
+	nonce: number
 }
 
 export class ManagedProcess extends UnmanagedProcess {
 	private process: child_process.ChildProcess
+	readonly nonce: number
 	exit_code?: number | null
 
 	private output_backlog: string[] = []
 
-	constructor({ process, project_root }: ManagedProcessOptions) {
+	constructor({ process, project_root, nonce }: ManagedProcessOptions) {
 		if (!process.pid) {
 			throw new Error("process must have a pid")
 		}
@@ -350,7 +353,7 @@ export class ManagedProcess extends UnmanagedProcess {
 		})
 
 		this.process = process
-		this.project_root = project_root
+		this.nonce = nonce
 
 		const on_line = (line: string) => {
 			// the debug console is the only place process output goes, so hold

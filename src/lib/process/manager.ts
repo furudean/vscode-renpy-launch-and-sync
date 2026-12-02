@@ -10,6 +10,7 @@ interface ProcessManagerEvents {
 }
 
 export class ProcessManager {
+	/** keyed by pid */
 	private processes = new Map<number, AnyProcess>()
 
 	private emitter = new EventEmitter<ProcessManagerEvents>()
@@ -28,24 +29,29 @@ export class ProcessManager {
 		return this.processes.size
 	}
 
-	async add(id: number, process: AnyProcess) {
-		this.processes.set(id, process)
+	add(process: AnyProcess): void {
+		this.processes.set(process.pid, process)
 
 		this.emit("attach", process)
 
 		process.once("exit", () => {
-			this.processes.delete(id)
+			if (this.processes.get(process.pid) === process) {
+				this.processes.delete(process.pid)
+			}
+
 			this.emit("exit", process)
 		})
 	}
 
-	get(id: number): AnyProcess | undefined {
-		return this.processes.get(id)
+	find_by_pid(pid: number): AnyProcess | undefined {
+		return this.processes.get(pid)
 	}
 
-	find_by_pid(pid: number): AnyProcess | undefined {
+	find_by_nonce(nonce: number): ManagedProcess | undefined {
 		for (const process of this) {
-			if (process.pid === pid) return process
+			if (process instanceof ManagedProcess && process.nonce === nonce) {
+				return process
+			}
 		}
 
 		return undefined
