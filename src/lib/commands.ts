@@ -17,11 +17,7 @@ import {
 	active_target_process
 } from "./process"
 import { StatusBar } from "./status_bar"
-import {
-	FollowCursorService,
-	sync_editor_to_last_known_line,
-	sync_target
-} from "./follow_cursor"
+import { FollowCursorService, sync_target } from "./follow_cursor"
 import { get_logger } from "./log"
 import { is_system_label } from "./label"
 import { get_statements, warp_refusal, warp_target } from "./script"
@@ -306,7 +302,7 @@ export function get_commands(
 				return
 			}
 
-			await sync_editor_to_last_known_line(recent)
+			await follow_cursor.sync_editor_to_last_known_line(recent)
 		},
 
 		"renpyWarp.installRpe": async () => {

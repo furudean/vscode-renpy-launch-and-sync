@@ -45,11 +45,6 @@ export function direction_info(id: FollowCursorDirection) {
 
 const DIRECTION_KEY = "followCursorDirection"
 
-const last_warps = new Map<number, string>()
-const refusing = new Set<number>()
-
-let own_mark: { uri: string; selection: vscode.Selection } | undefined
-
 interface SyncEditorWithRenpyOptions {
 	/** absolute path to the file */
 	path: string
@@ -106,64 +101,6 @@ function reveal_dialogue(
 	editor.revealRange(
 		reveal_range(editor.document, line, dialogue),
 		vscode.TextEditorRevealType.InCenterIfOutsideViewport
-	)
-}
-
-export async function sync_editor_with_renpy({
-	path,
-	relative_path,
-	line: reported_line,
-	what,
-	said,
-	force,
-	pid = 0
-}: SyncEditorWithRenpyOptions): Promise<void> {
-	const warp_spec = `${path}:${reported_line + 1}:${what ?? ""}:${said?.from}-${said?.to}`
-	if (!force && warp_spec === last_warps.get(pid)) return // no change
-	last_warps.set(pid, warp_spec)
-
-	const doc = await vscode.workspace.openTextDocument(path)
-	const editor = await vscode.window.showTextDocument(doc)
-
-	const { line, dialogue } = locate_renpy(doc, reported_line, what, said)
-
-	logger.debug(`syncing editor to ${relative_path}:${line}`)
-
-	reveal_dialogue(editor, line, dialogue)
-
-	const selection = cursor_selection(editor.document, line, dialogue)
-
-	if (selection) {
-		editor.selection = selection
-		own_mark = { uri: editor.document.uri.toString(), selection }
-	}
-}
-
-export async function sync_editor_to_last_known_line(
-	process: AnyProcess
-): Promise<void> {
-	const last_cursor = process.last_cursor
-
-	// the report predates a warp still in flight, so it is likely stale
-	if (!last_cursor || process.warp_pending) return
-
-	await sync_editor_with_renpy({
-		path: last_cursor.path,
-		relative_path: last_cursor.relative_path,
-		line: last_cursor.line - 1,
-		what: last_cursor.what,
-		said: said_range(last_cursor),
-		force: true,
-		pid: process.pid
-	})
-}
-
-function is_own_mark(event: vscode.TextEditorSelectionChangeEvent): boolean {
-	return (
-		own_mark !== undefined &&
-		own_mark.uri === event.textEditor.document.uri.toString() &&
-		event.selections.length === 1 &&
-		event.selections[0].isEqual(own_mark.selection)
 	)
 }
 
@@ -257,66 +194,6 @@ function reveal_renpy_cursor(rp: AnyProcess, editor: vscode.TextEditor): void {
 	reveal_dialogue(editor, line, dialogue)
 }
 
-export async function warp_renpy_to_cursor(
-	rp: AnyProcess,
-	status_bar: StatusBar,
-	direction: FollowCursorDirection,
-	editor = vscode.window.activeTextEditor
-): Promise<void> {
-	if (!editor) return
-
-	const filename = editor.document.fileName
-	const file = editor.document.uri.fsPath
-	const line = editor.selection.active.line
-
-	if (!filename.endsWith(".rpy")) return
-
-	const project_root = find_project_root(file)
-
-	if (!project_root || !is_same_path(rp.project_root, project_root)) return
-
-	const target = warp_target(get_statements(editor.document), line)
-
-	if (!target?.warpable || !target.stops) {
-		const refusal_spec = `refused ${file}:${line + 1}`
-
-		if (refusal_spec === last_warps.get(rp.pid)) return
-		last_warps.set(rp.pid, refusal_spec)
-
-		const message = warp_refusal(target, line)
-
-		logger.debug(message)
-		status_bar.notify(`$(circle-slash) ${message}`)
-
-		// the game stays where it is, so show where that is rather than
-		// leaving the two out of step. scrolling on every move would fight the
-		// cursor, so only do it when it first lands somewhere unwarpable
-		if (!refusing.has(rp.pid) && direction === "both") {
-			reveal_renpy_cursor(rp, editor)
-		}
-
-		refusing.add(rp.pid)
-
-		return
-	}
-
-	refusing.delete(rp.pid)
-
-	const filename_relative = path.relative(
-		path.join(project_root, "game/"),
-		file
-	)
-
-	const warp_spec = `${filename_relative}:${target.warp_line + 1}`
-
-	if (warp_spec === last_warps.get(rp.pid)) return // no change
-	last_warps.set(rp.pid, warp_spec)
-
-	await rp.warp_to_line(filename_relative, target.warp_line + 1)
-	status_bar.notify(`$(debug-line-by-line) Warped to ${warp_spec}`)
-	logger.info("warped to", warp_spec)
-}
-
 export function sync_target(
 	pm: ProcessManager,
 	follow_cursor: FollowCursorService
@@ -329,6 +206,12 @@ export class FollowCursorService {
 	private status_bar: StatusBar
 	private text_editor_handle: vscode.Disposable | undefined
 	private watched = new WeakSet<AnyProcess>()
+
+	private last_warps = new Map<number, string>()
+	private refusing = new Set<number>()
+
+	/** the selection the last sync set, so its event isn't taken for the user's */
+	private own_mark: { uri: string; selection: vscode.Selection } | undefined
 
 	enabled = false
 	active_process: AnyProcess | undefined
@@ -385,7 +268,119 @@ export class FollowCursorService {
 	async catch_up(process: AnyProcess): Promise<void> {
 		if (this.direction === "script_to_game") return
 
-		await sync_editor_to_last_known_line(process)
+		await this.sync_editor_to_last_known_line(process)
+	}
+
+	async sync_editor_with_renpy({
+		path,
+		relative_path,
+		line: reported_line,
+		what,
+		said,
+		force,
+		pid = 0
+	}: SyncEditorWithRenpyOptions): Promise<void> {
+		const warp_spec = `${path}:${reported_line + 1}:${what ?? ""}:${said?.from}-${said?.to}`
+		if (!force && warp_spec === this.last_warps.get(pid)) return // no change
+		this.last_warps.set(pid, warp_spec)
+
+		const doc = await vscode.workspace.openTextDocument(path)
+		const editor = await vscode.window.showTextDocument(doc)
+
+		const { line, dialogue } = locate_renpy(doc, reported_line, what, said)
+
+		logger.debug(`syncing editor to ${relative_path}:${line}`)
+
+		reveal_dialogue(editor, line, dialogue)
+
+		const selection = cursor_selection(editor.document, line, dialogue)
+
+		if (selection) {
+			editor.selection = selection
+			this.own_mark = { uri: editor.document.uri.toString(), selection }
+		}
+	}
+
+	async sync_editor_to_last_known_line(process: AnyProcess): Promise<void> {
+		const last_cursor = process.last_cursor
+
+		// the report predates a warp still in flight, so it is likely stale
+		if (!last_cursor || process.warp_pending) return
+
+		await this.sync_editor_with_renpy({
+			path: last_cursor.path,
+			relative_path: last_cursor.relative_path,
+			line: last_cursor.line - 1,
+			what: last_cursor.what,
+			said: said_range(last_cursor),
+			force: true,
+			pid: process.pid
+		})
+	}
+
+	private is_own_mark(event: vscode.TextEditorSelectionChangeEvent): boolean {
+		return (
+			this.own_mark !== undefined &&
+			this.own_mark.uri === event.textEditor.document.uri.toString() &&
+			event.selections.length === 1 &&
+			event.selections[0].isEqual(this.own_mark.selection)
+		)
+	}
+
+	private async warp_renpy_to_cursor(
+		rp: AnyProcess,
+		editor: vscode.TextEditor
+	): Promise<void> {
+		const filename = editor.document.fileName
+		const file = editor.document.uri.fsPath
+		const line = editor.selection.active.line
+
+		if (!filename.endsWith(".rpy")) return
+
+		const project_root = find_project_root(file)
+
+		if (!project_root || !is_same_path(rp.project_root, project_root)) return
+
+		const target = warp_target(get_statements(editor.document), line)
+
+		if (!target?.warpable || !target.stops) {
+			const refusal_spec = `refused ${file}:${line + 1}`
+
+			if (refusal_spec === this.last_warps.get(rp.pid)) return
+			this.last_warps.set(rp.pid, refusal_spec)
+
+			const message = warp_refusal(target, line)
+
+			logger.debug(message)
+			this.status_bar.notify(`$(circle-slash) ${message}`)
+
+			// the game stays where it is, so show where that is rather than
+			// leaving the two out of step. scrolling on every move would fight the
+			// cursor, so only do it when it first lands somewhere unwarpable
+			if (!this.refusing.has(rp.pid) && this.direction === "both") {
+				reveal_renpy_cursor(rp, editor)
+			}
+
+			this.refusing.add(rp.pid)
+
+			return
+		}
+
+		this.refusing.delete(rp.pid)
+
+		const filename_relative = path.relative(
+			path.join(project_root, "game/"),
+			file
+		)
+
+		const warp_spec = `${filename_relative}:${target.warp_line + 1}`
+
+		if (warp_spec === this.last_warps.get(rp.pid)) return // no change
+		this.last_warps.set(rp.pid, warp_spec)
+
+		await rp.warp_to_line(filename_relative, target.warp_line + 1)
+		this.status_bar.notify(`$(debug-line-by-line) Warped to ${warp_spec}`)
+		logger.info("warped to", warp_spec)
 	}
 
 	async set(process: AnyProcess) {
@@ -398,8 +393,8 @@ export class FollowCursorService {
 			this.watched.add(process)
 
 			process.once("exit", () => {
-				last_warps.delete(process.pid)
-				refusing.delete(process.pid)
+				this.last_warps.delete(process.pid)
+				this.refusing.delete(process.pid)
 
 				if (this.active_process === process) this.detach()
 			})
@@ -411,15 +406,12 @@ export class FollowCursorService {
 				if (
 					this.direction !== "game_to_script" &&
 					event.kind !== vscode.TextEditorSelectionChangeKind.Command &&
-					!is_own_mark(event) &&
+					!this.is_own_mark(event) &&
 					!is_at_renpy_cursor(process, event.textEditor)
 				) {
-					await warp_renpy_to_cursor(
-						process,
-						this.status_bar,
-						this.direction,
-						event.textEditor
-					).catch(logger.error)
+					await this.warp_renpy_to_cursor(process, event.textEditor).catch(
+						logger.error
+					)
 				}
 			}
 		)
@@ -431,7 +423,7 @@ export class FollowCursorService {
 
 	private detach() {
 		this.active_process = undefined
-		own_mark = undefined
+		this.own_mark = undefined
 
 		this.text_editor_handle?.dispose()
 		this.text_editor_handle = undefined
@@ -441,7 +433,7 @@ export class FollowCursorService {
 		this.enabled = false
 
 		if (!this.active_process) {
-			own_mark = undefined
+			this.own_mark = undefined
 			this.status_bar.update(() => ({ is_follow_cursor: false }))
 			return
 		}

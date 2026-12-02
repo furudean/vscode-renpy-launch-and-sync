@@ -16,7 +16,7 @@ import path from "upath"
 import { get_config, set_config } from "../config"
 import { is_same_path } from "../path"
 import { find_projects_in_workspaces } from "../project"
-import { FollowCursorService, sync_editor_with_renpy } from "../follow_cursor"
+import { FollowCursorService } from "../follow_cursor"
 import { get_executable, process_finished } from "../sh"
 import { get_sdk_path } from "../sdk"
 import { said_range } from "../dialogue"
@@ -113,7 +113,7 @@ export function get_message_handler(follow_cursor: FollowCursorService) {
 
 		if (follow_cursor.direction === "script_to_game") return
 
-		await sync_editor_with_renpy({
+		await follow_cursor.sync_editor_with_renpy({
 			path: message.path as string,
 			relative_path: message.relative_path as string,
 			line: (message.line as number) - 1,
