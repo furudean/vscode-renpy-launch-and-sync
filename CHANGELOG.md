@@ -13,10 +13,8 @@ All notable changes to this project will be documented in this file.
 - Fixed _Warp to Line_ and _Follow Cursor_ sending warps to a game running a
   different project.
 - Connected games now show the status and pid in the window title
-- Added _Open user manual_ command, which opens the manual in a Markdown
-  preview
-- Added `renpyWarp.statusBar.*` settings to hide each group of status bar
-  items
+- Added _Open user manual_ command, which opens the manual in a Markdown preview
+- Added `renpyWarp.statusBar.*` settings to hide each group of status bar items
 - Fixed _Open the Ren'Py launcher_ doing nothing on Windows
 - Fixed _Always ignore_ not behaving
 - Fixed the installed Ren'Py extension being missed by a scan on Windows
