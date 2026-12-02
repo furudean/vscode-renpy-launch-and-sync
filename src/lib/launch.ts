@@ -22,7 +22,7 @@ import { StatusBar } from "./status_bar"
 import {
 	find_projects_in_workspaces,
 	prompt_projects_in_workspaces
-} from "./path"
+} from "./project"
 import { prompt_configure_extensions } from "./onboard"
 import { WarpSocketService } from "./socket"
 import { createInterface } from "node:readline"

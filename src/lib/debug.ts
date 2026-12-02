@@ -23,11 +23,11 @@ import { CurrentLineSocketMessage, WarpSocketService } from "./socket"
 import { StatusBar } from "./status_bar"
 import { launch_renpy, warp_game } from "./launch"
 import { find_project_root } from "./sh"
+import { path_exists } from "./path"
 import {
 	find_projects_in_workspaces,
-	path_exists,
 	prompt_projects_in_workspaces
-} from "./path"
+} from "./project"
 import {
 	get_statements,
 	next_resting_statement,

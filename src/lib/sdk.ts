@@ -1,11 +1,7 @@
 import { homedir } from "node:os"
 import fs from "node:fs/promises"
-import {
-	find_projects_in_workspaces,
-	is_explicit_path,
-	path_exists,
-	resolve_path
-} from "./path"
+import { is_explicit_path, path_exists, resolve_path } from "./path"
+import { find_projects_in_workspaces } from "./project"
 import * as vscode from "vscode"
 import path, { basename } from "upath"
 import tildify from "tildify"

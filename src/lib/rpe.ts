@@ -8,7 +8,8 @@ import { get_logger } from "./log"
 import fs from "node:fs/promises"
 import AdmZip from "adm-zip"
 import { createHash } from "node:crypto"
-import { find_projects_in_workspaces, mkdir_exist_ok } from "./path"
+import { mkdir_exist_ok } from "./path"
+import { find_projects_in_workspaces } from "./project"
 import { get_user_ignore_pattern, show_file } from "./config"
 import {
 	MIN_RPE_VERSION,

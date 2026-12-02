@@ -6,7 +6,7 @@ import { prompt_configure_extensions } from "./onboard"
 import {
 	find_projects_in_workspaces,
 	prompt_projects_in_workspaces
-} from "./path"
+} from "./project"
 import { get_sdk_path, prompt_sdk_quick_pick } from "./sdk"
 import { prompt_install_rpe, uninstall_rpes } from "./rpe"
 import { get_executable } from "./sh"
