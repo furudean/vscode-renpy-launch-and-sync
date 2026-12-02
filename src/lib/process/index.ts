@@ -17,8 +17,10 @@ export const logger = get_logger()
 
 const BACKLOG_LINES = 1000
 
+export type ExitReason = "exited" | "detached"
+
 interface ProcessEvents {
-	exit: []
+	exit: [reason: ExitReason]
 	socketMessage: [message: AnySocketMessage]
 	cursorChange: []
 	canStepChange: [can_step: boolean]
@@ -68,7 +70,7 @@ export class UnmanagedProcess {
 				if (this.dead) return
 				this.dead = true
 				clearInterval(this.check_alive_interval)
-				this.emit("exit")
+				this.emit("exit", "exited")
 			}
 
 			this.on("socketMessage", (message) => {
@@ -132,7 +134,14 @@ export class UnmanagedProcess {
 
 		if (this.dead) return
 		this.dead = true
-		this.emit("exit")
+		this.emit("exit", "exited")
+		this.dispose()
+	}
+
+	detach(): void {
+		if (this.dead) return
+
+		this.emit("exit", "detached")
 		this.dispose()
 	}
 
@@ -365,7 +374,7 @@ export class ManagedProcess extends UnmanagedProcess {
 			this.exit_code = code
 			logger.info(`process ${this.pid} exited with code ${code}`)
 
-			this.emit("exit")
+			this.emit("exit", "exited")
 		})
 	}
 

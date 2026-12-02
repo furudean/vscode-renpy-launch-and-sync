@@ -51,15 +51,6 @@ export class ProcessManager {
 		return undefined
 	}
 
-	forget(process: AnyProcess): void {
-		for (const [id, candidate] of this.processes) {
-			if (candidate === process) {
-				this.processes.delete(id)
-				return
-			}
-		}
-	}
-
 	find_by_debug_session(session_id: string): AnyProcess | undefined {
 		for (const process of this) {
 			if (process.debug_session_id === session_id) return process
@@ -86,15 +77,12 @@ export class ProcessManager {
 	}
 
 	disconnect_all() {
-		for (const [id, process] of Array.from(this.processes)) {
+		for (const process of Array.from(this)) {
 			if (process instanceof ManagedProcess) {
 				process.socket?.close()
-				continue
+			} else {
+				process.detach()
 			}
-
-			process.emit("exit")
-			process.dispose()
-			this.processes.delete(id)
 		}
 	}
 

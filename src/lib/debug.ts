@@ -13,7 +13,12 @@ import {
 } from "@vscode/debugadapter"
 import { DebugProtocol } from "@vscode/debugprotocol"
 
-import { AnyProcess, ManagedProcess, ProcessManager } from "./process"
+import {
+	AnyProcess,
+	ExitReason,
+	ManagedProcess,
+	ProcessManager
+} from "./process"
 import { CurrentLineSocketMessage, WarpSocketService } from "./socket"
 import { StatusBar } from "./status_bar"
 import { launch_renpy, warp_game } from "./launch"
@@ -712,12 +717,10 @@ export class RenpyDebugSession extends DebugSession {
 			this.unbind.push(() => rpp.off("output", on_output))
 		}
 
-		const on_exit = () => {
+		const on_exit = (reason: ExitReason) => {
 			this.rpp_exited = true
 
-			if (!rpp.dead) {
-				// a synthetic exit from `forget()` detaching a process that is
-				// still running, not a real death
+			if (reason === "detached") {
 				this.console("process detached")
 			} else if (rpp instanceof ManagedProcess) {
 				this.console(`process exited with code ${rpp.exit_code}`)
@@ -735,13 +738,7 @@ export class RenpyDebugSession extends DebugSession {
 
 	private forget(rpp: AnyProcess): void {
 		this.wss.forget(rpp.pid)
-
-		// everything watching the process — decorations, follow cursor, the
-		// status bar, `pm` — lets go of it the way it would on a real exit
-		rpp.emit("exit")
-
-		this.pm.forget(rpp)
-		rpp.dispose()
+		rpp.detach()
 	}
 
 	private console(text: string): void {
@@ -850,7 +847,6 @@ export async function start_renpy({
 /** gives a process a debug session of its own unless it already has one */
 async function attach_to(
 	rpp: AnyProcess,
-	pm: ProcessManager,
 	wss: WarpSocketService
 ): Promise<void> {
 	const folder = vscode.workspace.getWorkspaceFolder(
@@ -872,9 +868,7 @@ async function attach_to(
 			"OK"
 		)
 		wss.forget(rpp.pid)
-		rpp.emit("exit")
-		pm.forget(rpp)
-		rpp.dispose()
+		rpp.detach()
 	}
 
 	try {
@@ -906,7 +900,7 @@ export function register_debugger(
 	const on_attach = (rpp: AnyProcess) => {
 		if (rpp.debug_session_id) return
 
-		attach_to(rpp, pm, wss)
+		attach_to(rpp, wss)
 	}
 	pm.on("attach", on_attach)
 
