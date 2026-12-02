@@ -78,7 +78,7 @@ export async function prompt_not_rpy8_invalid_configuration(
 	}
 
 	if (selection === "Disable for this project") {
-		await set_config_exclusive("renpyExtensionsEnabled", "Disabled")
+		await set_config("renpyExtensionsEnabled", "Disabled", true)
 	}
 
 	return
