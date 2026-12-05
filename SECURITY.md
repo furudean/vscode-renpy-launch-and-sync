@@ -6,8 +6,8 @@ Only the latest release of Ren'Py Launch and Sync is supported.
 
 | Version | Supported |
 | ------- | --------- |
-| 5.x     | Yes       |
-| < 5.0   | No        |
+| 6.x     | Yes       |
+| < 6.0   | No        |
 
 ## Reporting a vulnerability
 
