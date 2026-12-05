@@ -13,6 +13,18 @@ executables in `scripts/`. A UNIX-like system is assumed.
 - Add user-facing changes under `## Unreleased` in `CHANGELOG.md`
 - Update `docs/MANUAL.md` when behavior changes
 
+## Platform support
+
+The extension ships as a single `.vsix` for all platforms. There are no
+per-platform builds, so every file in the package must work on Linux, macOS and
+Windows.
+
+- Don't add dependencies with native addons or prebuilt binaries unless they
+  have universal platform support.
+- Prefer pure JavaScript packages
+- If a platform-specific binary is unavoidable, its addition should be
+  discussed.
+
 ## Setup
 
 You will need Node.js 22.18 or newer. Install dependencies using `npm install`.
