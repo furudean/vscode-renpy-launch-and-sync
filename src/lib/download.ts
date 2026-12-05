@@ -10,7 +10,7 @@ import { createHash } from "node:crypto"
 import { createReadStream, createWriteStream } from "node:fs"
 import { Readable } from "node:stream"
 import { pipeline } from "node:stream/promises"
-import extract from "extract-zip"
+import { unzip } from "./unzip"
 import {
 	find_sdk_in_nginx_dir,
 	find_sdk_in_nightly_index,
@@ -311,23 +311,48 @@ export async function download_sdk(
 					message: "Extracting archive",
 					increment: -1000
 				})
-				const sdk_path = await unpack_sdk_archive(archive, sdk_name)
+				reported = 0
 
-				return sdk_path
+				try {
+					return await unpack_sdk_archive(
+						archive,
+						sdk_name,
+						signal,
+						function (fraction) {
+							progress.report({ increment: fraction * 100 - reported })
+							reported = fraction * 100
+						}
+					)
+				} catch (error) {
+					await rm(archive, { force: true })
+					if (cancelation_token.isCancellationRequested) {
+						throw new vscode.CancellationError()
+					}
+					throw error
+				}
 			}
 		)
 	)
 }
 
-async function unpack_sdk_archive(archive_path: string, sdk_name: string) {
+async function unpack_sdk_archive(
+	archive_path: string,
+	sdk_name: string,
+	signal: AbortSignal,
+	on_progress: (fraction: number) => void
+) {
 	const root = path.dirname(archive_path)
 	const zip_path = path.join(root, sdk_name + "_tmp")
 
 	// clean up any previous incomplete extraction
 	await rm(zip_path, { recursive: true, force: true })
-	await mkdir(zip_path, { recursive: true })
 
-	await extract(archive_path, { dir: zip_path, defaultFileMode: 0o744 })
+	try {
+		await unzip(archive_path, zip_path, { signal, on_progress })
+	} catch (error) {
+		await rm(zip_path, { recursive: true, force: true })
+		throw error
+	}
 
 	const files = await readdir(zip_path, { withFileTypes: true })
 	if (files.length !== 1 || !files[0].isDirectory()) {

@@ -72,7 +72,6 @@
 		"@vscode/debugadapter": "^1.68.0",
 		"@vscode/debugprotocol": "^1.68.0",
 		"adm-zip": "^0.6.1",
-		"extract-zip": "^2.0.1",
 		"memoize": "^11.0.0",
 		"p-filter": "^4.1.0",
 		"p-locate": "^7.0.0",
@@ -80,7 +79,8 @@
 		"sort-paths": "^1.1.1",
 		"tildify": "^3.0.0",
 		"untildify": "^6.0.0",
-		"upath": "^3.0.8"
+		"upath": "^3.0.8",
+		"yauzl": "^3.4.0"
 	},
 	"contributes": {
 		"debuggers": [
