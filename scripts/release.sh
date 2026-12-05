@@ -39,6 +39,11 @@ if ! grep -q "^## Unreleased" CHANGELOG.md; then
   exit 1
 fi
 
+if ! grep -qE '^\| [0-9]+\.x +\| Yes' SECURITY.md || ! grep -qE '^\| < [0-9]+\.0 +\| No' SECURITY.md; then
+  echo "error: could not find the supported versions table in SECURITY.md"
+  exit 1
+fi
+
 CURRENT_VERSION=$(jq -r '.version' package.json)
 IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT_VERSION"
 case "$BUMP_TYPE" in
@@ -67,8 +72,15 @@ TODAY=$(date +"%Y-%m-%d")
 # update changelog with release version and date
 perl -i -pe "s/^## Unreleased/## ${NEW_VERSION} - ${TODAY}/" CHANGELOG.md
 
+# point the supported versions table at the new major
+NEW_MAJOR="${NEW_VERSION%%.*}"
+perl -i -pe "
+  s/^\| \d+\.x +\|/sprintf('| %-7s |', '${NEW_MAJOR}.x')/e;
+  s/^\| < \d+\.0 +\|/sprintf('| %-7s |', '< ${NEW_MAJOR}.0')/e;
+" SECURITY.md
+
 # commit
-git add package.json package-lock.json CHANGELOG.md
+git add package.json package-lock.json CHANGELOG.md SECURITY.md
 git commit -m "release v${NEW_VERSION}"
 
 # create a git tag
