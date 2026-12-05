@@ -23,7 +23,8 @@ Studio Code.
 
 1. Open the _Run and Debug_ menu
 2. Create a launch.json file (if none exists)
-3. Select _Renpy Launch and Sync_ as the debugger type. This should fill your launch.json with a basic debugger configuration.
+3. Select _Renpy Launch and Sync_ as the debugger type. This should fill your
+   launch.json with a basic debugger configuration.
 4. Start debugging
 5. You should be prompted to select an SDK version to use. If unsure, just
    select latest. This will write a file called .renpy-version into your
@@ -43,8 +44,9 @@ The game should have been started. Setup is complete.
 
 You start the game through the debugger configuration you created.
 
-See [the user manual](docs/MANUAL.md) for further configuration and how to use
-the extensions features.
+See [docs/MANUAL.md](docs/MANUAL.md) for further configuration and how to use
+the extension's features. You can also open it inside Visual Studio Code with
+the _Ren'Py Launch: Open user manual_ command.
 
 ## Version support
 
@@ -56,6 +58,10 @@ and instead show the full line.
 Ren'Py 8.0 and earlier does not support .rpe features at all.
 
 Ren'Py 7.x versions may work, but no support will be provided
+
+## Development
+
+See [HACKING.md](HACKING.md) for how to build, test and release the extension.
 
 ## Attribution
 

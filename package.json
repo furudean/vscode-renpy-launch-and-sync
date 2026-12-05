@@ -41,8 +41,7 @@
 		"test:unit": "node --import ./src/unit_test_setup.ts --test \"src/**/*.unit.test.ts\"",
 		"pretest:extension": "npm run compile-tests && node esbuild.js",
 		"test:extension": "vscode-test",
-		"test": "npm run test:unit && npm run test:extension",
-		"build:font": "node scripts/build-font.ts"
+		"test": "npm run test:unit && npm run test:extension"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
