@@ -288,14 +288,15 @@ systems. This was discontinued due to security reasons. See
 
 Set on games launched from the extension.
 
-| Variable                   | Value                                      |
-| -------------------------- | ------------------------------------------ |
-| `RENPY_EDIT_PY`            | Value of the `renpyWarp.editor` setting    |
-| `RENPY_VSCODE`             | Path to the `code` or `vscodium` CLI       |
-| `RENPY_SCREENSHOT_PATTERN` | `<project>/screenshot%04d.png`             |
-| `RENPY_SKIP_SPLASHSCREEN`  | `1` when _Jump to label_ launches the game |
-| `WARP_IPC_PATH`            | Socket or pipe the RPE connects to         |
-| `WARP_IPC_NONCE`           | Identifies the game to the extension       |
+| Variable                              | Value                                      |
+| ------------------------------------- | ------------------------------------------ |
+| `RENPY_EDIT_PY`                       | Value of the `renpyWarp.editor` setting    |
+| `RENPY_VSCODE`                        | Path to the `code` or `vscodium` CLI       |
+| `RENPY_SCREENSHOT_PATTERN`            | `<project>/screenshot%04d.png`             |
+| `SDL_MAC_BACKGROUND_APP`              | `1` when _Jump to label_ launches the game |
+| `SDL_WINDOW_NO_ACTIVATION_WHEN_SHOWN` | `1` when _Jump to label_ launches the game |
+| `WARP_IPC_PATH`                       | Socket or pipe the RPE connects to         |
+| `WARP_IPC_NONCE`                      | Identifies the game to the extension       |
 
 The RPE also reads `WARP_LOGLEVEL` to set its log level (`INFO` by default).
 

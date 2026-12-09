@@ -90,7 +90,10 @@ export function get_commands(
 				process = await start_renpy({
 					pm,
 					status_bar,
-					env: { RENPY_SKIP_SPLASHSCREEN: "1" }
+					env: {
+						SDL_MAC_BACKGROUND_APP: "1",
+						SDL_WINDOW_NO_ACTIVATION_WHEN_SHOWN: "1"
+					}
 				})
 				if (process === undefined) return
 			}
