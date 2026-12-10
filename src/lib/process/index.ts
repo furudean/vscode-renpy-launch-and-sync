@@ -299,6 +299,12 @@ export class UnmanagedProcess {
 		})
 	}
 
+	async focus_window() {
+		return this.ipc({
+			type: "focus_window"
+		})
+	}
+
 	private console_nonce = 0
 
 	async console(code: string): Promise<{ text: string; is_error: boolean }> {

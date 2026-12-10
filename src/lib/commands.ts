@@ -91,8 +91,8 @@ export function get_commands(
 					pm,
 					status_bar,
 					env: {
-						SDL_MAC_BACKGROUND_APP: "1",
-						SDL_WINDOW_NO_ACTIVATION_WHEN_SHOWN: "1"
+						SDL_WINDOW_NO_ACTIVATION_WHEN_SHOWN: "1",
+						SDL_WINDOW_ACTIVATE_WHEN_SHOWN: "0"
 					}
 				})
 				if (process === undefined) return
@@ -221,6 +221,7 @@ export function get_commands(
 
 					try {
 						await process.jump_to_label(selection.label)
+						if (get_config("focusWindowOnWarp")) await process.focus_window()
 
 						status_bar.notify(
 							`$(debug-line-by-line) Jumped to label '${selection.label}'`

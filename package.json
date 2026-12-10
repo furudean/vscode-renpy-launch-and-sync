@@ -420,6 +420,12 @@
 					"order": 3,
 					"markdownDescription": "Automatically start the socket server when in a Ren'Py project"
 				},
+				"renpyWarp.focusWindowOnWarp": {
+					"type": "boolean",
+					"default": false,
+					"order": 3,
+					"markdownDescription": "Focus the Ren'Py window after a warp/jump command is executed."
+				},
 				"renpyWarp.showDialogueDecorations": {
 					"type": "boolean",
 					"default": true,

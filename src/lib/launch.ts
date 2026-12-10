@@ -76,6 +76,7 @@ export async function warp_game({
 	)
 
 	await rpp.warp_to_line(filename_relative, line + 1)
+	if (get_config("focusWindowOnWarp")) await rpp.focus_window()
 
 	status_bar.notify(
 		`$(debug-line-by-line) Warped to ${filename_relative}:${line + 1}`

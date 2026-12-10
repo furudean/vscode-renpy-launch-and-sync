@@ -145,6 +145,14 @@ which pins them to the top of the list, and reordered with the arrow buttons.
 
 This command needs Ren'Py extensions.
 
+### Focus window on warp
+
+With `renpyWarp.focusWindowOnWarp` enabled, the game window is brought to the
+front after warping or jumping to label from VSCode.
+
+Whether the window actually comes to the front is up to your operating system.
+Windows may flash the taskbar button instead, and Wayland doesn't allow it.
+
 ### Go to current Ren'Py line
 
 _Go to current Ren'Py line_ (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>, or
@@ -293,8 +301,8 @@ Set on games launched from the extension.
 | `RENPY_EDIT_PY`                       | Value of the `renpyWarp.editor` setting    |
 | `RENPY_VSCODE`                        | Path to the `code` or `vscodium` CLI       |
 | `RENPY_SCREENSHOT_PATTERN`            | `<project>/screenshot%04d.png`             |
-| `SDL_MAC_BACKGROUND_APP`              | `1` when _Jump to label_ launches the game |
 | `SDL_WINDOW_NO_ACTIVATION_WHEN_SHOWN` | `1` when _Jump to label_ launches the game |
+| `SDL_WINDOW_ACTIVATE_WHEN_SHOWN`      | `0` when _Jump to label_ launches the game |
 | `WARP_IPC_PATH`                       | Socket or pipe the RPE connects to         |
 | `WARP_IPC_NONCE`                      | Identifies the game to the extension       |
 

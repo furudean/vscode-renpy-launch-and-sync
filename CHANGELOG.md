@@ -6,6 +6,8 @@ All notable changes to this project will be documented in this file.
 
 - SDK extraction is faster, shows progress and can be cancelled
 - Games launched by `renpyWarp.jumpToLabel` don't steal focus
+- `renpyWarp.focusWindowOnWarp` has returned, allow you to focus window after a
+  warp or label jump.
 
 ## 6.0.0 - 2026-12-02
 

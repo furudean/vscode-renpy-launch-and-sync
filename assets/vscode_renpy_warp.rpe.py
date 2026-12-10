@@ -14,6 +14,7 @@
 # For more information visit https://github.com/furudean/vscode-renpy-warp
 #
 
+import ctypes
 import functools
 import glob
 import json
@@ -660,6 +661,27 @@ show_notify = True
 editor_name = "editor"
 
 
+def get_sdl_dll():
+    try:
+        return renpy.exports.get_sdl_dll(version=3)
+    except TypeError:
+        return renpy.exports.get_sdl_dll()
+
+
+def focus_window():
+    sdl = get_sdl_dll()
+    window = renpy.exports.get_sdl_window_pointer()
+
+    if sdl is None or window is None:
+        logger.warning(f"could not focus window (sdl={sdl!r}, window={window!r})")
+        return
+
+    sdl.SDL_RaiseWindow.argtypes = [ctypes.c_void_p]
+    sdl.SDL_RaiseWindow.restype = None
+    sdl.SDL_RaiseWindow(window)
+    logger.debug("raised window")
+
+
 def notify_status(message):
     global pending_status
 
@@ -769,6 +791,9 @@ def handle_message(payload, connection):
         """)
 
         py_exec(script)
+
+    elif payload["type"] == "focus_window":
+        invoke(focus_window)
 
     else:
         logger.warning(f"unhandled message type '{payload['type']}'")
