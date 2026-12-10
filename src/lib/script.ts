@@ -681,9 +681,7 @@ export function warp_refusal(
 ): string {
 	if (target === undefined) return `Nothing to warp to on line ${line + 1}`
 
-	if (!target.warpable) return `Can't warp to ${target.keyword} statements`
-
-	return `Ren'Py wouldn't stay on ${target.keyword} statements`
+	return `Can't warp to ${target.keyword} statements`
 }
 
 /** how many documents to keep parsed at a time */

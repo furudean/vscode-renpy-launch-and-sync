@@ -8,6 +8,8 @@ All notable changes to this project will be documented in this file.
 - Games launched by `renpyWarp.jumpToLabel` don't steal focus
 - `renpyWarp.focusWindowOnWarp` has returned, allow you to focus window after a
   warp or label jump.
+- Don't show "Ren'Py wouldn't stay on ${target.keyword} statements" message
+  during Editor -> Ren'Py direction
 
 ## 6.0.0 - 2026-12-02
 

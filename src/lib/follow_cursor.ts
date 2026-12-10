@@ -340,10 +340,12 @@ export class FollowCursorService {
 			if (refusal_spec === this.last_warps.get(rp.pid)) return
 			this.last_warps.set(rp.pid, refusal_spec)
 
-			const message = warp_refusal(target, line)
+			if (!target?.warpable) {
+				const message = warp_refusal(target, line)
 
-			logger.debug(message)
-			this.status_bar.notify(`$(circle-slash) ${message}`)
+				logger.debug(message)
+				this.status_bar.notify(`$(circle-slash) ${message}`)
+			}
 
 			// the game stays where it is, so show where that is rather than
 			// leaving the two out of step. scrolling on every move would fight the
