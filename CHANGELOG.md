@@ -9,12 +9,19 @@ All notable changes to this project will be documented in this file.
 - SDK extraction is faster, shows progress and can be cancelled
 - Don't show "Ren'Py wouldn't stay on ${target.keyword} statements" message
   during Editor -> Ren'Py direction
+- Games launched by `renpyWarp.jumpToLabel` don't steal focus away from the
+  selection box (except on Mac)
+- Games launched by the extension no longer need their project to be in the
+  workspace to connect
 - Fixed a line being skipped when you warp or roll back to the line a step
   started on
 - Fixed say statements typed into the debug console failing
 - Games started outside VS Code ask before quitting again after they disconnect
   from the extension
 - A renamed Ren'Py extension file now properly prompts to update
+- Games now close more gracefully on Windows
+- A game that doesn't quit within 5 seconds of being stopped is force killed
+- Fix some RPE socket rejection use-cases
 
 ## 6.0.0 - 2026-12-02
 
