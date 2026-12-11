@@ -15,7 +15,7 @@ import { prompt_install_rpe, get_rpe_checksum } from "../rpe"
 import path from "upath"
 import { get_config, set_config } from "../config"
 import { is_same_path } from "../path"
-import { find_projects_in_workspaces } from "../project"
+import { find_projects_in_workspaces, invalidate_projects } from "../project"
 import { FollowCursorService } from "../follow_cursor"
 import { get_executable, process_finished } from "../sh"
 import { get_sdk_path } from "../sdk"
@@ -397,16 +397,20 @@ export class WarpSocketService {
 			return undefined
 		}
 
-		const [rpe_checksum, project_roots] = await Promise.all([
-			get_rpe_checksum(this.context.extensionPath),
-			find_projects_in_workspaces()
-		])
+		const rpe_checksum = await get_rpe_checksum(this.context.extensionPath)
+		const managed = this.get_managed_process(socket_nonce) !== undefined
 
-		const matches_any_root = project_roots.some((project_root) =>
-			is_same_path(project_root, socket_project_root)
-		)
+		const matches_any_root = (roots: string[]) =>
+			roots.some((root) => is_same_path(root, socket_project_root))
 
-		if (!matches_any_root) {
+		let project_roots = await find_projects_in_workspaces()
+
+		if (!managed && !matches_any_root(project_roots)) {
+			invalidate_projects()
+			project_roots = await find_projects_in_workspaces()
+		}
+
+		if (!managed && !matches_any_root(project_roots)) {
 			logger.info(
 				`rejecting connection to socket because socket root '${socket_project_root}' does not match any ${project_roots
 					.map((s) => `'${s}'`)
@@ -460,7 +464,7 @@ export class WarpSocketService {
 			return undefined
 		}
 
-		if (!this.get_managed_process(socket_nonce)) {
+		if (!managed) {
 			const auto_connect_setting = get_config(
 				"autoConnectExternalProcesses"
 			) as string

@@ -390,7 +390,11 @@ export class ManagedProcess extends UnmanagedProcess {
 	async kill(): Promise<void> {
 		const exited = this.wait_for_exit()
 		this.process.kill()
+
+		const force = setTimeout(() => this.process.kill("SIGKILL"), 5000)
 		await exited
+		clearTimeout(force)
+
 		this.dispose()
 	}
 

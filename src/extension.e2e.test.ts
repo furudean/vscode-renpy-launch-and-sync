@@ -756,6 +756,7 @@ suite("renpyWarp", function () {
 
 				await api.pm.kill_all()
 				await wait_for(() => api.pm.length === 0, "the game to die")
+				assert.strictEqual((process as ManagedProcess).exit_code, 0)
 				assert.strictEqual(socket.open, false, "the socket was left open")
 				await wait_for(
 					() => renpy_sessions().length === 0,
