@@ -260,7 +260,7 @@ export async function download_sdk(
 	return with_retry_prompt(`Failed to download Ren'Py ${sdk_name}`, () =>
 		vscode.window.withProgress(
 			{
-				title: `Downloading and installing Ren'Py ${sdk_name}`,
+				title: `Installing Ren'Py ${sdk_name}`,
 				location: vscode.ProgressLocation.Notification,
 				cancellable: true
 			},
@@ -271,13 +271,24 @@ export async function download_sdk(
 				await mkdir(dir, { recursive: true })
 				const archive = join(dir, sdk_name + ".zip")
 
+				let message = ""
 				let reported = 0
 
+				function start_phase(next: string) {
+					message = next
+					reported = 0
+					progress.report({ message, increment: -1000 })
+				}
+
+				function report_fraction(fraction: number) {
+					progress.report({ message, increment: fraction * 100 - reported })
+					reported = fraction * 100
+				}
+
+				start_phase("Downloading")
+
 				try {
-					await download_file(url, archive, signal, function (fraction) {
-						progress.report({ increment: fraction * 100 - reported })
-						reported = fraction * 100
-					})
+					await download_file(url, archive, signal, report_fraction)
 				} catch (error) {
 					await rm(archive, { force: true })
 					if (cancelation_token.isCancellationRequested) {
@@ -287,10 +298,7 @@ export async function download_sdk(
 				}
 
 				if (validate) {
-					progress.report({
-						message: "Validating checksum",
-						increment: -1000
-					})
+					start_phase("Validating checksum")
 					const sum = await get_sum_for_sdk(url, signal)
 
 					if (sum) {
@@ -307,21 +315,14 @@ export async function download_sdk(
 					}
 				}
 
-				progress.report({
-					message: "Extracting archive",
-					increment: -1000
-				})
-				reported = 0
+				start_phase("Extracting archive")
 
 				try {
 					return await unpack_sdk_archive(
 						archive,
 						sdk_name,
 						signal,
-						function (fraction) {
-							progress.report({ increment: fraction * 100 - reported })
-							reported = fraction * 100
-						}
+						report_fraction
 					)
 				} catch (error) {
 					await rm(archive, { force: true })
