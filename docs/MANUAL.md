@@ -1,7 +1,7 @@
 # Ren'Py Launch and Sync user manual
 
-This is a manual intended for users of the extension. It will also contain some
-technical information for those curious.
+This is a manual intended for users of the Ren'Py Launch and Sync Visual Studio
+Code extension. It also contains some technical information for those curious.
 
 This manual doesn't list every command and setting. For the full reference,
 including keybinds, open the extension's _Feature Contributions_ tab in Visual
@@ -12,47 +12,63 @@ Ren'Py Launch and Sync is maintained by
 
 ## Version support
 
-Ren'Py 8.3+ supports all features.
+Ren'Py 8.3+ has full support.
 
 On Ren'Py 8.2 and earlier, current line features can't understand `{w}`/`{p}`
 and instead show the full line.
 
 Ren'Py 8.0 and earlier does not support .rpe features at all.
 
-Ren'Py 7.x versions may work, but no support will be provided.
+Ren'Py 7.x versions may be partially functional, but no support will be
+provided.
 
 ## Recommended workflow
 
-### Initial setup
+### Setup debugger
 
-1. Open the _Run and Debug_ menu
+1. Open the _Run and Debug_ menu in Visual Studio Code
 2. Create a launch.json file (if none exists)
 3. Select _Renpy Launch and Sync_ as the debugger type. This should fill your
    launch.json with a basic debugger configuration.
-4. Start debugging
-5. You should be prompted to select an SDK version to use. If unsure, just
-   select latest. This will write a file called .renpy-version into your
-   workspace.
-6. You will be asked if downloading this SDK version is okay. Choose _Download_
-   to proceed. The SDK will be downloaded to Visual Studio Code's data
-   directory.
+4. Start debugging (<kbd>F5</kbd>)
+5. Select an SDK version to use. If unsure, just select latest. This will write
+   a file called .renpy-version into your workspace for future runs.
+6. You will be asked if downloading the chose SDK version is okay. Choose
+   _Download_ to proceed. The SDK will be downloaded to Visual Studio Code's
+   data directory.
 7. You will be asked if [Ren'Py extensions](#renpy-extension-rperpepy) should be
    installed in the project. Most features, like _Follow Cursor_, warping in
    place, and stepping, depend on them. This choice is stored in the
    `renpyWarp.renpyExtensionsEnabled` setting.
+8. The game should start
 
-### After setup
+### After debugger setup
 
-You start the game through the debugger configuration you created.
+On future launches, start the game through the debugger configuration you
+created.
 
 When the game is running, march through the dialogue and watch the editor
-decorations change per line to quickly find where you are. You can use [_Follow
+decorations show where you are in game. You can use [_Follow
 Cursor_](#follow-cursor) if you want a side-by-side view.
 
 You can [warp to a specific line](#warping) with the warping feature.
 
 You may also want to use the [debugger's features](#debugging), like the _Debug
 Console_ and stepping.
+
+### Settings overview
+
+Review these settings for the best experience
+
+| Setting                          | Default     | Effect                                                                          |
+| -------------------------------- | ----------- | ------------------------------------------------------------------------------- |
+| `renpyWarp.focusWindowOnWarp`    | Off         | [Bring the game to the front](#focus-window-on-warp) after a warp               |
+| `renpyWarp.followCursorBehavior` | Just reveal | If your cursor position is updated when following, or if it's just a decoration |
+| `renpyWarp.followCursorOnLaunch` | Off         | Enables [_Follow Cursor_](#follow-cursor) automatically when a game starts      |
+| `renpyWarp.setAutoReloadOnSave`  | Off         | Reloads the game when you save a script                                         |
+
+Open the _Settings_ editor and search for `@ext:PaisleySoftworks.renpyWarp` to
+see every setting.
 
 ## Debugging
 
