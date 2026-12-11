@@ -4,10 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
-- SDK extraction is faster, shows progress and can be cancelled
-- Games launched by `renpyWarp.jumpToLabel` don't steal focus
 - `renpyWarp.focusWindowOnWarp` has returned, allow you to focus window after a
   warp or label jump.
+- SDK extraction is faster, shows progress and can be cancelled
 - Don't show "Ren'Py wouldn't stay on ${target.keyword} statements" message
   during Editor -> Ren'Py direction
 - Fixed a line being skipped when you warp or roll back to the line a step
