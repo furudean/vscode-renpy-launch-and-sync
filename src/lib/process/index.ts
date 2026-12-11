@@ -389,13 +389,24 @@ export class ManagedProcess extends UnmanagedProcess {
 
 	async kill(): Promise<void> {
 		const exited = this.wait_for_exit()
-		this.process.kill()
+		this.please_die()
 
 		const force = setTimeout(() => this.process.kill("SIGKILL"), 5000)
 		await exited
 		clearTimeout(force)
 
 		this.dispose()
+	}
+
+	private please_die(): void {
+		if (process.platform !== "win32") {
+			this.process.kill()
+			return
+		}
+
+		child_process.execFile("taskkill", ["/PID", String(this.pid)], (error) => {
+			if (error) this.process.kill()
+		})
 	}
 
 	wait_for_exit(): Promise<number | null> {
