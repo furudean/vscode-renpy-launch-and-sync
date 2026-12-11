@@ -408,6 +408,12 @@
 					"order": 2.2,
 					"markdownDescription": "Automatically enter _Follow Cursor_ mode when launching Ren'Py. This is ignored if `#renpyWarp.renpyExtensionsEnabled#` is set to _Disabled_."
 				},
+				"renpyWarp.focusWindowOnWarp": {
+					"type": "boolean",
+					"default": false,
+					"order": 3,
+					"markdownDescription": "Focus the Ren'Py window after a warp/jump command is executed."
+				},
 				"renpyWarp.setAutoReloadOnSave": {
 					"type": "boolean",
 					"default": false,
@@ -419,12 +425,6 @@
 					"default": true,
 					"order": 3,
 					"markdownDescription": "Automatically start the socket server when in a Ren'Py project"
-				},
-				"renpyWarp.focusWindowOnWarp": {
-					"type": "boolean",
-					"default": false,
-					"order": 3,
-					"markdownDescription": "Focus the Ren'Py window after a warp/jump command is executed."
 				},
 				"renpyWarp.showDialogueDecorations": {
 					"type": "boolean",
