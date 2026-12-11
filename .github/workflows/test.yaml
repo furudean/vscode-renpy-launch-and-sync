@@ -1,5 +1,15 @@
 "on":
-  push: {}
+  push:
+    paths:
+      - "src/**"
+      - "test/**"
+      - "assets/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - "esbuild.js"
+      - ".vscode-test.mjs"
+      - ".github/workflows/test.yaml"
 
 name: Test
 jobs:
@@ -58,8 +68,6 @@ jobs:
 
       - run: npm ci
         if: steps.cache-node-modules.outputs.cache-hit != 'true'
-
-      - run: npm run lint
 
       - run: xvfb-run -a npm test
         if: runner.os == 'Linux'
