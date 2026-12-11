@@ -387,9 +387,10 @@ export class ManagedProcess extends UnmanagedProcess {
 		})
 	}
 
+	// asks the game to quit, then forces it after 5 seconds
 	async kill(): Promise<void> {
 		const exited = this.wait_for_exit()
-		this.please_die()
+		this.request_close()
 
 		const force = setTimeout(() => this.process.kill("SIGKILL"), 5000)
 		await exited
@@ -398,13 +399,21 @@ export class ManagedProcess extends UnmanagedProcess {
 		this.dispose()
 	}
 
-	private please_die(): void {
+	// asks the game to quit the way closing its window would
+	private request_close(): void {
+		// windows reuses pids, so an exited game's pid may belong to another
+		// program
+		if (this.process.exitCode !== null || this.process.signalCode !== null) {
+			return
+		}
+
 		if (process.platform !== "win32") {
 			this.process.kill()
 			return
 		}
 
 		child_process.execFile("taskkill", ["/PID", String(this.pid)], (error) => {
+			// taskkill refuses a process with no window to close
 			if (error) this.process.kill()
 		})
 	}
