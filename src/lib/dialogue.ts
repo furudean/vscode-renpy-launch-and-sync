@@ -21,16 +21,153 @@ export interface SaidRange {
 }
 
 export function said_range(message: {
+	what?: string
+	displayed?: string
 	said_from?: number
 	said_to?: number
 }): SaidRange | undefined {
-	const { said_from, said_to } = message
+	const { what, displayed, said_from, said_to } = message
 
 	if (typeof said_from !== "number" || typeof said_to !== "number") {
 		return undefined
 	}
 
-	return { from: said_from, to: said_to }
+	if (typeof what !== "string" || typeof displayed !== "string") {
+		return { from: said_from, to: said_to }
+	}
+
+	const from = dialogue_offset(what, displayed, said_from)
+	const to = dialogue_offset(what, displayed, said_to)
+
+	if (from === undefined || to === undefined) return undefined
+
+	return { from, to }
+}
+
+const RESYNC_WINDOW = 64
+const RESYNC_ANCHOR = 8
+
+function join(chars: string[], from: number, to: number): string {
+	return chars.slice(from, to).join("")
+}
+
+/**
+ * how far to step through one text or the other for the two to line up again,
+ * as a [script, displayed] pair, or undefined if they don't inside the window
+ */
+function resync(
+	script: string[],
+	displayed: string[],
+	i: number,
+	j: number
+): [number, number] | undefined {
+	const script_anchor = join(script, i, i + RESYNC_ANCHOR)
+	const displayed_anchor = join(displayed, j, j + RESYNC_ANCHOR)
+
+	for (let k = 1; k < RESYNC_WINDOW; k++) {
+		// text the filter added
+		if (join(displayed, j + k, j + k + RESYNC_ANCHOR) === script_anchor) {
+			return [0, k]
+		}
+
+		// text the filter took out
+		if (join(script, i + k, i + k + RESYNC_ANCHOR) === displayed_anchor) {
+			return [k, 0]
+		}
+	}
+
+	return undefined
+}
+
+/** the length of the text tag at `i`, or 0 if a tag doesn't start there */
+function tag_length(text: string[], i: number): number {
+	if (text[i] !== "{" || text[i + 1] === "{") return 0
+
+	const close = text.indexOf("}", i)
+
+	return close === -1 ? 0 : close + 1 - i
+}
+
+/**
+ * where `end`, an index into the text ren'py displays, falls in the text the
+ * script writes. `config.say_menu_text_filter` and interpolation rewrite one
+ * into the other, adding text tags and swapping characters as they go, so the
+ * two are walked side by side rather than assumed equal
+ */
+export function dialogue_offset(
+	script_text: string,
+	displayed_text: string,
+	end: number
+): number | undefined {
+	if (script_text === displayed_text) return end
+
+	const script = Array.from(script_text)
+	const displayed = Array.from(displayed_text)
+
+	// a translated line has nothing to line up with, so give up on it rather
+	// than walking the whole thing
+	let budget = 1 + Math.floor(displayed.length / 4)
+
+	let i = 0
+	let j = 0
+
+	while (j < end && i < script.length) {
+		// `{{` escapes a brace, so it is a character of text rather than a tag
+		if (join(script, i, i + 2) === "{{" && join(displayed, j, j + 2) === "{{") {
+			i += 2
+			j += 2
+			continue
+		}
+
+		// tags line up as whole units rather than character by character,
+		// since the script and the filter each write their own
+		const script_tag = tag_length(script, i)
+		const displayed_tag = tag_length(displayed, j)
+
+		// the same tag on both sides, so step over it together
+		if (
+			script_tag &&
+			join(script, i, i + script_tag) === join(displayed, j, j + displayed_tag)
+		) {
+			i += script_tag
+			j += displayed_tag
+			continue
+		}
+
+		// a tag the filter added, a pause among them
+		if (displayed_tag) {
+			j += displayed_tag
+			continue
+		}
+
+		// a script tag the filter wrote its own in place of
+		if (script_tag) {
+			i += script_tag
+			continue
+		}
+
+		if (script[i] === displayed[j]) {
+			i += 1
+			j += 1
+			continue
+		}
+
+		let step = resync(script, displayed, i, j)
+
+		if (step === undefined) {
+			// a character the filter swapped, such as a curly quote
+			budget -= 1
+
+			if (budget === 0) return undefined
+
+			step = [1, 1]
+		}
+
+		i += step[0]
+		j += step[1]
+	}
+
+	return i
 }
 
 /** the parts of `vscode.TextDocument` this module needs */

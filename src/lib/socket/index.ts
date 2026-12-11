@@ -37,6 +37,7 @@ export interface CurrentLineSocketMessage extends SocketMessage {
 	path: string
 	relative_path: string
 	what?: string
+	displayed?: string
 	said_from?: number
 	said_to?: number
 	warp_generation?: number

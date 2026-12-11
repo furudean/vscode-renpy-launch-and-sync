@@ -1,7 +1,9 @@
 import { test, describe } from "node:test"
 import assert from "node:assert/strict"
 import {
+	dialogue_offset,
 	find_dialogue_range,
+	said_range,
 	type LineSource,
 	type SaidRange
 } from "./dialogue.ts"
@@ -447,6 +449,39 @@ describe("dialogue pauses", () => {
 		assert.equal(
 			selection(block, 0, paragraph),
 			[`    [first line{w} keeps going`, `    and ends here]`].join("\n")
+		)
+	})
+})
+
+describe("said_range", () => {
+	test("passes offsets through when the text is unchanged", () => {
+		assert.deepEqual(said_range({ what: "Hi", said_from: 0, said_to: 2 }), {
+			from: 0,
+			to: 2
+		})
+	})
+
+	test("steps over a tag the filter added", () => {
+		assert.equal(dialogue_offset("Hello world", "Hello{w} world", 8), 5)
+	})
+
+	test("lines up swapped quotes", () => {
+		assert.equal(dialogue_offset("“Hi,” she said.", `"Hi," she said.`, 15), 15)
+	})
+
+	test("counts code points", () => {
+		assert.equal(dialogue_offset("😀 hi there", "😀 hi{w} there", 7), 4)
+	})
+
+	test("gives up on text that doesn't line up", () => {
+		assert.equal(
+			said_range({
+				what: "Bonjour",
+				displayed: "Hello there, friend",
+				said_from: 0,
+				said_to: 19
+			}),
+			undefined
 		)
 	})
 })
