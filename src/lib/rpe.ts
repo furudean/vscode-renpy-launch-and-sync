@@ -72,12 +72,10 @@ async function remove_rpes(rpes: string[]): Promise<void> {
 	logger.info("uninstalled rpes:", rpes)
 }
 
-interface RpeLayout {
+function rpe_layout(renpy_version: string): {
 	in_libs: boolean
 	extension: ".rpe" | ".rpe.py"
-}
-
-function rpe_layout(renpy_version: string): RpeLayout {
+} {
 	return {
 		in_libs: semver.gte(renpy_version, "8.4.0"),
 		extension: semver.gte(renpy_version, "8.3.0") ? ".rpe.py" : ".rpe"
