@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 6.1.0 - 2026-12-11
 
 - `renpyWarp.focusWindowOnWarp` has returned, allow you to focus window after a
   warp or label jump.
