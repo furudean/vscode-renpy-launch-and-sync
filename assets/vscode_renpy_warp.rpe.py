@@ -46,8 +46,6 @@ except ValueError:
     logger.setLevel(level=logging.INFO)
 
 
-original_quit_action = renpy.config.quit_action
-
 IM_WINDOWS = os.name == "nt"
 DELIMITER = b"\0"
 PIPE_NAMESPACE = "\\\\.\\pipe\\"
@@ -366,9 +364,23 @@ def get_meta():
     match = re.match(r"vscode_renpy_warp_(\d+\.\d+\.\d+)_([a-z0-9]+)\.rpe", filename)
 
     if not match:
-        raise Exception(f"could not parse filename '{filename}'")
+        logger.warning(f"could not parse filename '{filename}'")
+        return None, None
 
     return match.groups()
+
+
+def launch_nonce():
+    nonce = os.getenv("WARP_IPC_NONCE")
+
+    if not nonce:
+        return None
+
+    try:
+        return int(nonce)
+    except ValueError:
+        logger.warning(f"ignoring WARP_IPC_NONCE {nonce!r}")
+        return None
 
 
 def say_segments_supported():
@@ -467,14 +479,17 @@ def console_send(nonce, code, connection):
     except Exception:  # noqa: BLE001
         text, is_error = traceback.format_exc(), True
     finally:
-        connection.send(
-            {
-                "type": "console_result",
-                "nonce": nonce,
-                "text": text,
-                "is_error": is_error,
-            }
-        )
+        try:
+            connection.send(
+                {
+                    "type": "console_result",
+                    "nonce": nonce,
+                    "text": text,
+                    "is_error": is_error,
+                }
+            )
+        except ConnectionClosed:
+            pass
 
 
 _resume_context = None
@@ -489,7 +504,25 @@ def warp_to_line(generation, spec):
     renpy.exports.warp_to_line(spec)
 
 
+def can_advance():
+    context = renpy.game.context()
+    node = renpy.game.script.namemap.get(context.current)
+    interact_type = getattr(context.info, "_current_interact_type", None)
+
+    return interact_type in ("say", "nvl", "pause") and not isinstance(
+        node, renpy.ast.Menu
+    )
+
+
+def advance():
+    if can_advance():
+        renpy.exports.end_interaction(True)
+
+
 def begin_next_checkpoint():
+    if not can_advance():
+        return
+
     global _resume_context
     _resume_context = renpy.game.context().current
 
@@ -603,7 +636,7 @@ HANDLERS = {
         p.get("generation"), f"{p['file']}:{int(p['line'])}"
     ),
     "set_autoreload": lambda p, c: enable_autoreload(),
-    "advance": lambda p, c: renpy.exports.end_interaction(True),
+    "advance": lambda p, c: advance(),
     "rollback": lambda p, c: rollback(),
     "next_checkpoint": lambda p, c: begin_next_checkpoint(),
     "console": lambda p, c: console_send(p.get("nonce"), p["code"], c),
@@ -657,6 +690,10 @@ def socket_producer(connection):
 
         global _resume_context
 
+        if event == "end":
+            _resume_context = None
+            return
+
         # `show` fires once per pause, the first right after `begin`. a step
         # auto-advances through {w} and {p} so it lands on the next statement
         if event == "show" and _resume_context is not None:
@@ -678,7 +715,11 @@ def socket_producer(connection):
         if node is None:
             return
 
-        relative_filename = Path(node.filename).relative_to("game")
+        try:
+            relative_filename = Path(node.filename).relative_to("game")
+        except ValueError:
+            return
+
         filename_abs = Path(renpy.config.gamedir, relative_filename)
 
         message = {
@@ -725,7 +766,13 @@ def socket_producer(connection):
         except ConnectionClosed:
             pass
 
-    renpy.config.all_character_callbacks.append(fn)
+    def character_callback(*args, **kwargs):
+        try:
+            fn(*args, **kwargs)
+        except Exception:
+            logger.exception("character callback failed")
+
+    renpy.config.all_character_callbacks.append(character_callback)
 
     def label_callback(name, abnormal):
         try:
@@ -737,7 +784,7 @@ def socket_producer(connection):
 
     def remove_callbacks():
         for callbacks, callback in (
-            (renpy.config.all_character_callbacks, fn),
+            (renpy.config.all_character_callbacks, character_callback),
             (renpy.config.label_callbacks, label_callback),
         ):
             if callback in callbacks:
@@ -746,7 +793,7 @@ def socket_producer(connection):
     return remove_callbacks
 
 
-def socket_service(path, version, checksum):
+def socket_service(path, version, checksum, nonce):
     """connects to the socket server. returns True if the connection has completed its lifecycle"""
 
     logger.debug(f"try {path}")
@@ -766,8 +813,8 @@ def socket_service(path, version, checksum):
             "checksum": checksum,
         }
 
-        if os.getenv("WARP_IPC_NONCE"):
-            hello["nonce"] = int(os.getenv("WARP_IPC_NONCE"))
+        if nonce is not None:
+            hello["nonce"] = nonce
 
         try:
             connection.send(hello)
@@ -797,6 +844,8 @@ def socket_service(path, version, checksum):
             logger.info("closing socket connection")
             connection.close(reconnect=reloading)
 
+        original_quit_action = renpy.config.quit_action
+
         renpy.config.quit_callbacks.append(renpy_warp_quit_callback)
         renpy.config.quit_action = renpy.exports.quit
 
@@ -819,7 +868,9 @@ def socket_service(path, version, checksum):
         finally:
             invoke_in_main_thread(remove_callbacks)
             renpy.config.quit_callbacks.remove(renpy_warp_quit_callback)
-            renpy.config.quit_action = original_quit_action
+
+            if nonce is None:
+                renpy.config.quit_action = original_quit_action
 
         if stop and not quitting:
             logger.debug("server asked not to reconnect, service exiting")
@@ -835,11 +886,12 @@ def socket_service(path, version, checksum):
 
 def try_endpoints_forever():
     version, checksum = get_meta()
+    nonce = launch_nonce()
 
     while True:
         for path in list_endpoints():
             try:
-                stop = socket_service(path=path, version=version, checksum=checksum)
+                stop = socket_service(path, version, checksum, nonce)
 
             except Exception:
                 logger.exception(f"socket service on {path} failed")

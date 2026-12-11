@@ -10,6 +10,12 @@ All notable changes to this project will be documented in this file.
   warp or label jump.
 - Don't show "Ren'Py wouldn't stay on ${target.keyword} statements" message
   during Editor -> Ren'Py direction
+- Fixed a line being skipped when you warp or roll back to the line a step
+  started on
+- Fixed say statements typed into the debug console failing
+- Games started outside VS Code ask before quitting again after they disconnect
+  from the extension
+- A renamed Ren'Py extension file now properly prompts to update
 
 ## 6.0.0 - 2026-12-02
 
