@@ -23,7 +23,8 @@
 		"onLanguage:renpy",
 		"workspaceContains:**/*.rpy",
 		"onDebugResolve:renpyWarp",
-		"onDebugDynamicConfigurations:renpyWarp"
+		"onDebugDynamicConfigurations:renpyWarp",
+		"onWebviewPanel:renpyWarp.manual"
 	],
 	"type": "module",
 	"main": "./dist/extension.js",

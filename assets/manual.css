@@ -1,0 +1,48 @@
+.toc ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.toc li {
+	margin: 0.15em 0;
+}
+
+.toc .toc-h3 {
+	padding-left: 1em;
+}
+
+.toc a {
+	color: var(--vscode-foreground);
+	opacity: 0.8;
+}
+
+.toc a:hover {
+	opacity: 1;
+}
+
+@media (max-width: 899px) {
+	.toc {
+		padding-bottom: 1em;
+		border-bottom: 1px solid var(--vscode-widget-border, transparent);
+	}
+}
+
+@media (min-width: 900px) {
+	body {
+		display: grid;
+		grid-template-columns: 220px minmax(0, 1fr);
+		column-gap: 32px;
+	}
+
+	.toc {
+		position: sticky;
+		top: 0;
+		align-self: start;
+		max-height: 100vh;
+		overflow-y: auto;
+		box-sizing: border-box;
+		padding: 1em 0;
+		font-size: 0.9em;
+	}
+}

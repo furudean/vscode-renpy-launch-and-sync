@@ -15,6 +15,7 @@ import {
 	WarpSocketService
 } from "./lib/socket"
 import { register_commands } from "./lib/commands"
+import { register_manual } from "./lib/manual"
 import { update_existing_rpes } from "./lib/rpe"
 import { register_handlers } from "./lib/handlers"
 import { DecorationService } from "./lib/decoration"
@@ -218,6 +219,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
 	)
 
 	register_commands(context, pm, status_bar, follow_cursor, wss)
+	register_manual(context)
 	const debug_provider = register_debugger(context, pm, wss)
 	register_handlers(context, pm, wss)
 

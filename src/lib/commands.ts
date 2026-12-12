@@ -21,6 +21,7 @@ import { FollowCursorService, sync_target } from "./follow_cursor"
 import { get_logger, show_error_with_logs } from "./log"
 import { is_system_label } from "./label"
 import { get_statements, warp_refusal, warp_target } from "./script"
+import { open_manual } from "./manual"
 import path from "upath"
 import fs from "node:fs/promises"
 
@@ -461,10 +462,7 @@ export function get_commands(
 		},
 
 		"renpyWarp.openManual": async () => {
-			await vscode.commands.executeCommand(
-				"markdown.showPreview",
-				vscode.Uri.joinPath(context.extensionUri, "dist/docs/MANUAL.md")
-			)
+			await open_manual(context)
 		},
 
 		"renpyWarp.resetExtensionState": async () => {
