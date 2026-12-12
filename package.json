@@ -363,6 +363,86 @@
 				"mac": "alt+shift+e"
 			}
 		],
+		"walkthroughs": [
+			{
+				"id": "gettingStarted",
+				"title": "Get started with Ren'Py Launch and Sync",
+				"description": "Launch your Ren'Py game from Visual Studio Code and keep the two in sync.",
+				"steps": [
+					{
+						"id": "overview",
+						"title": "Overview",
+						"media": {
+							"markdown": "walkthrough/0_hello.md"
+						}
+					},
+					{
+						"id": "createLaunchConfig",
+						"title": "Create a launch configuration",
+						"description": "Add a launch configuration to your project launch.json\n[Open launch.json](command:workbench.action.debug.configure)",
+						"media": {
+							"markdown": "walkthrough/1_create_launch_config.md"
+						},
+						"completionEvents": [
+							"onContext:renpyWarp.hasLaunchConfig"
+						]
+					},
+					{
+						"id": "startGame",
+						"title": "Launch Ren'Py",
+						"description": "Start the debugger from the Run and Debug view\n[Open Run and Debug](command:workbench.view.debug)",
+						"media": {
+							"markdown": "walkthrough/2_start_game.md"
+						},
+						"completionEvents": [
+							"onContext:renpyWarp.runningProcesses > 0"
+						]
+					},
+					{
+						"id": "warpToLine",
+						"title": "Warp to a line",
+						"description": "Right-click a line in a script and select **Open Ren'Py to line**\n[Open a script file](command:workbench.action.quickOpen?%5B%22.rpy%22%5D)",
+						"media": {
+							"markdown": "walkthrough/3_warp_to_line.md"
+						},
+						"completionEvents": [
+							"onCommand:renpyWarp.warpToLine"
+						]
+					},
+					{
+						"id": "followCursor",
+						"title": "Follow cursor",
+						"description": "With a connected game, you can keep the editor and the game on the same line as dialogue advances",
+						"media": {
+							"markdown": "walkthrough/4_follow_cursor.md"
+						},
+						"completionEvents": [
+							"onCommand:renpyWarp.toggleFollowCursor"
+						]
+					},
+					{
+						"id": "settings",
+						"title": "Review settings",
+						"description": "Adjust the extension's settings to suit your workflow\n[Open extension settings](command:workbench.action.openSettings?%5B%22%40ext%3APaisleySoftworks.renpyWarp%22%5D)",
+						"media": {
+							"image": "walkthrough/5_settings.png",
+							"altText": "The Settings editor showing the extension's settings"
+						}
+					},
+					{
+						"id": "openManual",
+						"title": "Read the user manual",
+						"description": "Learn about stepping, jumping to labels and more\n[Open user manual](command:renpyWarp.openManual)",
+						"media": {
+							"markdown": "walkthrough/6_manual.md"
+						},
+						"completionEvents": [
+							"onCommand:renpyWarp.openManual"
+						]
+					}
+				]
+			}
+		],
 		"configuration": {
 			"title": "Ren'Py Launch and Sync",
 			"properties": {

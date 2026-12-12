@@ -3,6 +3,9 @@
 This is a manual intended for users of the Ren'Py Launch and Sync Visual Studio
 Code extension. It also contains some technical information for those curious.
 
+You can open this manual at any time from the Command Palette with _Ren'Py
+Launch: Open user manual_.
+
 This manual doesn't list every command and setting. For the full reference,
 including keybinds, open the extension's _Feature Contributions_ tab in Visual
 Studio Code.

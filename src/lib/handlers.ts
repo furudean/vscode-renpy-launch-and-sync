@@ -121,7 +121,18 @@ export function register_handlers(
 	}
 
 	const workspace_folders_on_change =
-		vscode.workspace.onDidChangeWorkspaceFolders(on_project_change)
+		vscode.workspace.onDidChangeWorkspaceFolders(() => {
+			on_project_change()
+			sync_has_launch_config()
+		})
+
+	sync_has_launch_config()
+
+	const launch_config_on_change = vscode.workspace.onDidChangeConfiguration(
+		(e) => {
+			if (e.affectsConfiguration("launch")) sync_has_launch_config()
+		}
+	)
 
 	const project_file_watcher = vscode.workspace.createFileSystemWatcher(
 		"**/game/**/*.rpy",
@@ -137,6 +148,27 @@ export function register_handlers(
 		server_on_change,
 		version_file_watcher,
 		workspace_folders_on_change,
+		launch_config_on_change,
 		project_file_watcher
+	)
+}
+
+function sync_has_launch_config() {
+	const scopes = [
+		undefined,
+		...(vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri)
+	]
+
+	const has_launch_config = scopes.some((scope) =>
+		vscode.workspace
+			.getConfiguration("launch", scope)
+			.get<vscode.DebugConfiguration[]>("configurations", [])
+			.some((config) => config?.type === "renpyWarp")
+	)
+
+	vscode.commands.executeCommand(
+		"setContext",
+		"renpyWarp.hasLaunchConfig",
+		has_launch_config
 	)
 }
