@@ -1,5 +1,3 @@
-<img src="0_eileen.png" alt="Eileen" width="250">
-
 # Overview
 
 Welcome to Ren'py Launch and Sync!

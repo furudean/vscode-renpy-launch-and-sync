@@ -1,3 +1,5 @@
+<img align="right" src="images/eileen_full.png" width="150" />
+
 # Ren'Py Launch and Sync
 
 Launch and sync your Ren'Py game at the current line directly from inside Visual
