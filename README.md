@@ -1,4 +1,4 @@
-<img align="right" src="images/eileen_full.png" width="150" />
+<img align="right" src="images/eileen_full.png" width="175" />
 
 # Ren'Py Launch and Sync
 
