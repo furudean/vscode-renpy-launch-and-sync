@@ -3,9 +3,10 @@ import semver from "semver"
 import { get_version } from "./sh"
 import { set_config, set_config_exclusive } from "./config"
 import { get_logger } from "./log"
-import { open_manual } from "./manual"
 
 const logger = get_logger()
+
+export const EXTENSION_ID = "PaisleySoftworks.renpyWarp"
 
 /** oldest ren'py the rpe runs on */
 export const MIN_RPE_VERSION = "8.1.0"
@@ -88,12 +89,8 @@ export async function prompt_not_rpy8_invalid_configuration(
 	return
 }
 
-export async function open_walkthrough(context: vscode.ExtensionContext) {
-	await vscode.commands.executeCommand(
-		"workbench.action.openWalkthrough",
-		`${context.extension.id}#gettingStarted`,
-		false
-	)
+export async function open_walkthrough() {
+	await run_command(resolve_route("/walkthrough", "")!)
 }
 
 export async function prompt_getting_started(context: vscode.ExtensionContext) {
@@ -108,7 +105,7 @@ export async function prompt_getting_started(context: vscode.ExtensionContext) {
 	)
 
 	if (selection === "Open") {
-		await open_walkthrough(context)
+		await open_walkthrough()
 	}
 
 	if (selection === "Open" || selection === "Don't show again") {
@@ -116,27 +113,72 @@ export async function prompt_getting_started(context: vscode.ExtensionContext) {
 	}
 }
 
-/** paths of `vscode://<extension id>/<path>` links */
-const routes: Record<
-	string,
-	(context: vscode.ExtensionContext) => Promise<void>
-> = {
-	"/walkthrough": open_walkthrough,
-	"/manual": open_manual
+interface RouteCommand {
+	command: string
+	args: unknown[]
+}
+
+/**
+ * paths of `vscode://<extension id>/<path>` links. any website can open these,
+ * so each route runs one fixed command. the query only fills in arguments
+ */
+const routes: Record<string, (query: string) => RouteCommand> = {
+	"/walkthrough": () => ({
+		command: "workbench.action.openWalkthrough",
+		args: [`${EXTENSION_ID}#gettingStarted`, false]
+	}),
+	"/manual": () => ({ command: "renpyWarp.openManual", args: [] }),
+	"/settings": (query) => ({
+		command: "workbench.action.openSettings",
+		args: query ? [query] : []
+	}),
+	"/features": () => ({
+		command: "extension.open",
+		args: [EXTENSION_ID, "features"]
+	}),
+	"/run-and-debug": () => ({ command: "workbench.view.debug", args: [] }),
+	"/launch-config": () => ({
+		command: "workbench.action.debug.configure",
+		args: []
+	}),
+	"/debug-console": () => ({
+		command: "workbench.debug.action.focusRepl",
+		args: []
+	}),
+	"/set-sdk-path": () => ({ command: "renpyWarp.setSdkPath", args: [] }),
+	"/toggle-follow-cursor": () => ({
+		command: "renpyWarp.toggleFollowCursor",
+		args: []
+	}),
+	"/cycle-follow-cursor-direction": () => ({
+		command: "renpyWarp.cycleFollowCursorDirection",
+		args: []
+	})
+}
+
+export function resolve_route(
+	path: string,
+	query: string
+): RouteCommand | undefined {
+	return Object.hasOwn(routes, path) ? routes[path](query) : undefined
+}
+
+async function run_command({ command, args }: RouteCommand) {
+	await vscode.commands.executeCommand(command, ...args)
 }
 
 export function register_uri_handler(context: vscode.ExtensionContext) {
 	context.subscriptions.push(
 		vscode.window.registerUriHandler({
 			async handleUri(uri) {
-				const route = routes[uri.path]
+				const route = resolve_route(uri.path, uri.query)
 
 				if (!route) {
 					logger.warn(`no uri handler for ${uri.toString()}`)
 					return
 				}
 
-				await route(context)
+				await run_command(route)
 			}
 		})
 	)

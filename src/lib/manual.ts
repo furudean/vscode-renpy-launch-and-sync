@@ -1,4 +1,5 @@
 import * as vscode from "vscode"
+import { EXTENSION_ID, resolve_route } from "./onboard"
 
 const VIEW_TYPE = "renpyWarp.manual"
 
@@ -122,6 +123,12 @@ function rewrite_links(html: string, docs: vscode.Uri) {
 			return match
 		}
 
+		const route = vscode_link_route(href)
+		if (route) {
+			commands.add(route.command)
+			return `href="command:${route.command}?${encodeURIComponent(JSON.stringify(route.args))}"`
+		}
+
 		if (href.startsWith("#") || /^[a-z][a-z0-9+.-]*:/i.test(href)) {
 			return match
 		}
@@ -132,4 +139,21 @@ function rewrite_links(html: string, docs: vscode.Uri) {
 	})
 
 	return { html: rewritten, commands: [...commands] }
+}
+
+/** a `vscode://` link to this extension, through the vscode.dev redirect */
+function vscode_link_route(href: string) {
+	if (!href.startsWith("https://vscode.dev/redirect?")) return
+
+	const target = new URL(href).searchParams.get("url")
+	if (!target) return
+
+	const uri = vscode.Uri.parse(target)
+	if (
+		uri.scheme !== "vscode" ||
+		uri.authority.toLowerCase() !== EXTENSION_ID.toLowerCase()
+	)
+		return
+
+	return resolve_route(uri.path, uri.query)
 }
