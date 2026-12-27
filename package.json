@@ -368,15 +368,8 @@
 			{
 				"id": "gettingStarted",
 				"title": "Get started with Ren'Py Launch and Sync",
-				"description": "Launch your Ren'Py game from Visual Studio Code and keep the two in sync.",
+				"description": "Configure the extension as you like it, and learn its main features and intended workflows.",
 				"steps": [
-					{
-						"id": "overview",
-						"title": "Overview",
-						"media": {
-							"markdown": "walkthrough/0_hello.md"
-						}
-					},
 					{
 						"id": "createLaunchConfig",
 						"title": "Create a launch configuration",

@@ -2,6 +2,10 @@ import * as vscode from "vscode"
 import semver from "semver"
 import { get_version } from "./sh"
 import { set_config, set_config_exclusive } from "./config"
+import { get_logger } from "./log"
+import { open_manual } from "./manual"
+
+const logger = get_logger()
 
 /** oldest ren'py the rpe runs on */
 export const MIN_RPE_VERSION = "8.1.0"
@@ -82,4 +86,58 @@ export async function prompt_not_rpy8_invalid_configuration(
 	}
 
 	return
+}
+
+export async function open_walkthrough(context: vscode.ExtensionContext) {
+	await vscode.commands.executeCommand(
+		"workbench.action.openWalkthrough",
+		`${context.extension.id}#gettingStarted`,
+		false
+	)
+}
+
+export async function prompt_getting_started(context: vscode.ExtensionContext) {
+	if (context.globalState.get("hideGettingStartedPrompt")) return
+	if (context.extensionMode === vscode.ExtensionMode.Test) return
+
+	const selection = await vscode.window.showInformationMessage(
+		"Would you like to read the getting started guide for Ren'Py Warp and Sync?",
+		"Open",
+		"Not now",
+		"Don't show again"
+	)
+
+	if (selection === "Open") {
+		await open_walkthrough(context)
+	}
+
+	if (selection === "Open" || selection === "Don't show again") {
+		await context.globalState.update("hideGettingStartedPrompt", true)
+	}
+}
+
+/** paths of `vscode://<extension id>/<path>` links */
+const routes: Record<
+	string,
+	(context: vscode.ExtensionContext) => Promise<void>
+> = {
+	"/walkthrough": open_walkthrough,
+	"/manual": open_manual
+}
+
+export function register_uri_handler(context: vscode.ExtensionContext) {
+	context.subscriptions.push(
+		vscode.window.registerUriHandler({
+			async handleUri(uri) {
+				const route = routes[uri.path]
+
+				if (!route) {
+					logger.warn(`no uri handler for ${uri.toString()}`)
+					return
+				}
+
+				await route(context)
+			}
+		})
+	)
 }

@@ -33,6 +33,7 @@ import {
 import { launch_renpy } from "./lib/launch"
 import { register_debugger } from "./lib/debug"
 import { VersionFileAnnotations } from "./lib/version_file"
+import { prompt_getting_started, register_uri_handler } from "./lib/onboard"
 
 const logger = get_logger()
 
@@ -222,6 +223,9 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
 	register_manual(context)
 	const debug_provider = register_debugger(context, pm, wss)
 	register_handlers(context, pm, wss)
+	register_uri_handler(context)
+
+	prompt_getting_started(context).catch((error) => logger.error(error))
 
 	if (get_config("renpyExtensionsEnabled") === "Enabled") {
 		update_existing_rpes(context).catch((error) => {

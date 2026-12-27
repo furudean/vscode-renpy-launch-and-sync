@@ -17,36 +17,18 @@ Studio Code.
 - Discover and bind to games that were started outside of Visual Studio Code
 - Automatically enable autoreload when files change (with a setting)
 
-## Quickstart
+## Using the extension
 
-### Initial setup
+The [_Get started with Ren'Py Launch and Sync_ walkthrough][open-walkthrough]
+sets up your project and shows off the main features. To open it, run _Welcome:
+Open Walkthrough..._ from the Command Palette (or _Help → Open Walkthrough..._)
+and pick it from the list.
 
-1. Open the _Run and Debug_ menu
-2. Create a launch.json file (if none exists)
-3. Select _Renpy Launch and Sync_ as the debugger type. This should fill your
-   launch.json with a basic debugger configuration.
-4. Start debugging
-5. You should be prompted to select an SDK version to use. If unsure, just
-   select latest. This will write a file called .renpy-version into your
-   workspace.
-6. You will be asked if downloading this SDK version is okay. Choose _Download_
-   to proceed. The SDK will be downloaded to Visual Studio Code's data
-   directory.
-7. You will be asked how [Ren'Py
-   extensions](docs/MANUAL.md#renpy-extension-rperpepy) should be installed.
-   Most features, like _Follow Cursor_, warping in place, and stepping, depend
-   on them. This choice is stored in the `renpyWarp.renpyExtensionsEnabled`
-   setting.
+See [docs/MANUAL.md](docs/MANUAL.md) for further configuration and use. You can open the manual in Visual Studio Code with
+the [_Ren'Py Launch: Open user manual_ command][open-manual].
 
-The game should have been started. Setup is complete.
-
-### After setup
-
-You start the game through the debugger configuration you created.
-
-See [docs/MANUAL.md](docs/MANUAL.md) for further configuration and how to use
-the extension's features. You can also open it inside Visual Studio Code with
-the _Ren'Py Launch: Open user manual_ command.
+[open-walkthrough]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fwalkthrough
+[open-manual]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fmanual
 
 ## Version support
 
