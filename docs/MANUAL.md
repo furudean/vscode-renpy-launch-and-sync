@@ -13,18 +13,6 @@ Studio Code.
 Ren'Py Launch and Sync is maintained by
 [furudean (meri p)](https://www.himawari.fun/).
 
-## Version support
-
-Ren'Py 8.3+ has full support.
-
-On Ren'Py 8.2 and earlier, current line features can't understand `{w}`/`{p}`
-and instead show the full line.
-
-Ren'Py 8.0 and earlier does not support .rpe features at all.
-
-Ren'Py 7.x versions may be partially functional, but no support will be
-provided.
-
 ## Recommended workflow
 
 ### Setup debugger
@@ -437,6 +425,18 @@ SDKs are downloaded over HTTPS from https://www.renpy.org/dl/. After
 downloading, the extension compares the archive's MD5 checksum against the
 `checksums.txt` file published next to it, and stops if they don't
 match. If no `checksums.txt` exists for a version, the check is skipped.
+
+## Version support
+
+Ren'Py 8.3+ has full support.
+
+On Ren'Py 8.2 and earlier, current line features can't understand `{w}`/`{p}`
+and instead show the full line.
+
+Ren'Py 8.0 and earlier does not support .rpe features at all.
+
+Ren'Py 7.x versions may be partially functional, but no support will be
+provided.
 
 ## Troubleshooting
 

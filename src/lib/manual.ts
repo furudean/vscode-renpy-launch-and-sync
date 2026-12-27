@@ -103,7 +103,7 @@ function markdown_extension() {
 
 function build_toc(html: string) {
 	const items = [
-		...html.matchAll(/<h([1-3])\b[^>]*\bid="([^"]*)"[^>]*>(.*?)<\/h\1>/gs)
+		...html.matchAll(/<h([2-3])\b[^>]*\bid="([^"]*)"[^>]*>(.*?)<\/h\1>/gs)
 	].map(
 		([, level, id, text]) =>
 			`<li class="toc-h${level}"><a href="#${id}">${text.replace(/<[^>]*>/g, "")}</a></li>`

@@ -8,6 +8,10 @@
 	margin: 0.15em 0;
 }
 
+.toc .toc-h2 {
+	font-weight: bold;
+}
+
 .toc .toc-h3 {
 	padding-left: 1em;
 }

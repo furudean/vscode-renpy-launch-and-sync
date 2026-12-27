@@ -39,7 +39,7 @@ and instead show the full line.
 
 Ren'Py 8.0 and earlier does not support .rpe features at all.
 
-Ren'Py 7.x versions may work, but no support will be provided
+Ren'Py 7.x versions may be partially functional, but no support will be provided.
 
 ## Development
 
