@@ -5,8 +5,11 @@ All notable changes to this project will be documented in this file.
 ## Unreleased
 
 - Added a _Get started with Ren'Py Launch and Sync_ walkthrough for new users
-- Made the user manual a webview that can trigger commands. It also has a table
-  of contents!
+  - New users are offered the getting started walkthrough on first launch
+- Made the user manual a webview that can trigger commands. It has a table of
+  contents, and links in can open settings and run extension commands from
+  links.
+- README got similar links as above
 
 ## 6.1.0 - 2026-12-11
 
