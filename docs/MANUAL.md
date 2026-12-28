@@ -9,36 +9,40 @@ walkthrough][walkthrough] sets up your project step by step.
 You can open this manual at any time from the Command Palette with _Ren'Py
 Launch: Open user manual_.
 
-This manual doesn't list every command and setting. For the full reference,
-including keybinds, open the extension's [_Feature Contributions_ tab][features] in Visual
-Studio Code.
+This manual will not list every command and setting. For the full reference,
+including keybinds, open the extension's [_Feature Contributions_ tab][features]
+in Visual Studio Code.
 
 Ren'Py Launch and Sync is maintained by
-[furudean (meri p)](https://www.himawari.fun/).
+[furudean (merip)](https://www.himawari.fun/). If you have a question not
+answered here, you may contact the author at meri@himawari.fun.
 
 [walkthrough]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fwalkthrough
 [features]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Ffeatures
 
 ## 1. Recommended workflow
 
-### Setup debugger
-
-The [extension walkthrough][walkthrough] also covers these steps.
+### Set up debugger
 
 1. Open the [_Run and Debug_][run-and-debug] menu in Visual Studio Code
 2. [Create a launch.json file][launch-config] (if none exists)
-3. Select _Renpy Launch and Sync_ as the debugger type. This should fill your
+3. Select _Ren'Py Launch and Sync_ as the debugger type. This should fill your
    launch.json with a basic debugger configuration.
-4. Start debugging (<kbd>F5</kbd>)
-5. Select an SDK version to use. If unsure, just select latest. This will write
-   a file called .renpy-version into your workspace for future runs.
-6. You will be asked if downloading the chose SDK version is okay. Choose
+
+   ![The debugger type picker, with Ren'Py Launch and Sync listed](images/run_and_debug.png)
+
+4. Start debugging (Shortcut <kbd>F5</kbd>)
+5. You will be prompted to select a SDK version to use. If unsure, select the
+   latest. This step will write a file called .renpy-version into your workspace
+   for future runs.
+6. You will be asked if downloading the selected SDK version is okay. Choose
    _Download_ to proceed. The SDK will be downloaded to Visual Studio Code's
    data directory.
 7. You will be asked if [Ren'Py extensions](#8-renpy-extension-rperpepy) should be
    installed in the project. Most features, like _Follow Cursor_, warping in
    place, and stepping, depend on them. This choice is stored in the
    [`renpyWarp.renpyExtensionsEnabled`][setting-renpyExtensionsEnabled] setting.
+   See [Installing and removing](#installing-and-removing) to change it later.
 8. The game should start
 
 ### After debugger setup
@@ -57,14 +61,14 @@ Console_ and stepping.
 
 ### Settings overview
 
-Review these settings for the best experience
+Review these settings for the best experience:
 
-| Setting                                                          | Default     | Effect                                                                          |
-| ---------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------- |
-| [`renpyWarp.focusWindowOnWarp`][setting-focusWindowOnWarp]       | Off         | [Bring the game to the front](#focus-window-on-warp) after a warp               |
-| [`renpyWarp.followCursorBehavior`][setting-followCursorBehavior] | Just reveal | If your cursor position is updated when following, or if it's just a decoration |
-| [`renpyWarp.followCursorOnLaunch`][setting-followCursorOnLaunch] | Off         | Enables [_Follow Cursor_](#6-follow-cursor) automatically when a game starts    |
-| [`renpyWarp.setAutoReloadOnSave`][setting-setAutoReloadOnSave]   | Off         | Reloads the game when you save a script                                         |
+| Setting                                                          | Default     | Effect                                                                       |
+| ---------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------- |
+| [`renpyWarp.focusWindowOnWarp`][setting-focusWindowOnWarp]       | Off         | [Bring the game to the front](#focus-window-on-warp) after a warp            |
+| [`renpyWarp.followCursorBehavior`][setting-followCursorBehavior] | Just reveal | Where your cursor goes when Ren'Py moves during _Follow Cursor_              |
+| [`renpyWarp.followCursorOnLaunch`][setting-followCursorOnLaunch] | Off         | Enables [_Follow Cursor_](#6-follow-cursor) automatically when a game starts |
+| [`renpyWarp.setAutoReloadOnSave`][setting-setAutoReloadOnSave]   | Off         | Reloads the game when you save a script                                      |
 
 Open the [_Settings_ editor][settings] and search for `@ext:PaisleySoftworks.renpyWarp` to
 see every setting.
@@ -119,10 +123,19 @@ An `attach` configuration takes the `pid` of a game the extension is already
 tracking. You rarely need one, since connected games get a session
 automatically.
 
+### Finding projects
+
+A Ren'Py project is any folder that contains a `game` folder with .rpy files in
+it. The extension searches every workspace folder for projects. If it finds more
+than one, it asks which project to use.
+
+The search skips anything matched by `files.exclude`. To skip more, such as
+build output, add glob patterns to [`renpyWarp.exclude`][setting-exclude].
+
 ### Console
 
-Per-process output is shown in the [_Debug Console_][debug-console] while a game is running. You
-can also use this to send console messages, similar to
+Per-process output is shown in the [_Debug Console_][debug-console] while a game
+is running. You can also use this to send console messages, similar to
 <kbd>Ctrl</kbd>+<kbd>O</kbd> inside Ren'Py.
 
 ### Stepping
@@ -142,7 +155,11 @@ installed.
 A connected external game gets its own debug session, so all features work the
 same as for a game launched from the extension.
 
+[`renpyWarp.autoConnectExternalProcesses`][setting-autoConnectExternalProcesses]
+decides what happens when an external game connects.
+
 [debug-console]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fdebug-console
+[setting-exclude]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fsettings%3FrenpyWarp.exclude
 
 ## 3. Warping
 
@@ -150,7 +167,8 @@ same as for a game launched from the extension.
 
 _Open Ren'Py to line_ (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>, or
 <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> on Mac) takes the game to the
-statement under your cursor.
+statement under your cursor. This can also be activated in the editor's
+right-click menu and the line number's right-click menu.
 
 - If a game is running with Ren'Py extensions, that game warps in place.
 - Otherwise, a new game is launched at that line.
@@ -162,7 +180,7 @@ Warping relies on Ren'Py's warp feature, which has limits. See
 
 ### Open Ren'Py at label
 
-[_Open Ren'Py at label_](command:renpyWarp.jumpToLabel) (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd>, or
+_Open Ren'Py at label_ (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd>, or
 <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd> on Mac) lists the game's labels and
 jumps to the one you pick. If no game is running, one is launched first.
 
@@ -173,8 +191,9 @@ This command needs Ren'Py extensions.
 
 ### Focus window on warp
 
-With [`renpyWarp.focusWindowOnWarp`][setting-focusWindowOnWarp] enabled, the game window is brought to the
-front after warping or jumping to label from VSCode.
+With [`renpyWarp.focusWindowOnWarp`][setting-focusWindowOnWarp] enabled, the
+game window is brought to the front after warping or jumping to a label from
+Visual Studio Code.
 
 Whether the window actually comes to the front is up to your operating system.
 Windows may flash the taskbar button instead, and Wayland doesn't allow it.
@@ -186,7 +205,7 @@ _Go to current Ren'Py line_ (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>, or
 your editor to the line the game is on. To do this continuously, use
 [_Follow Cursor_](#6-follow-cursor).
 
-If your editor driftes away from the game's line, a button appears in the status
+If your editor drifts away from the game's line, a button appears in the status
 bar that triggers this command.
 
 ### Open Visual Studio Code at line
@@ -195,18 +214,6 @@ In a running game, pressing <kbd>Shift</kbd>+<kbd>E</kbd> opens the current line
 in Visual Studio Code. (This is a Ren'Py feature, not something added by the
 extension.) The [`renpyWarp.editor`][setting-editor] setting decides which editor
 opens.
-
-### Others
-
-Some commands run a Ren'Py SDK action on your project without opening the
-game:
-
-| Command                  | Action                                         |
-| ------------------------ | ---------------------------------------------- |
-| Lint project             | Runs Ren'Py's linter and opens the report      |
-| Delete persistent data   | Clears the project's persistent data           |
-| Force Recompile          | Recompiles every script                        |
-| Open the Ren'Py launcher | Opens the launcher of the SDK the project uses |
 
 [setting-editor]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fsettings%3FrenpyWarp.editor
 
@@ -240,19 +247,33 @@ project. This file may contain a version string or an absolute path to an SDK on
 disk. If a .renpy-version file is detected in your workspace, it will be shown
 in the status bar.
 
-![The status bar item](images/statusbar-version.png)
+![The SDK version in the status bar](images/statusbar-version.png)
 
 This status bar item can be activated to show the [_Select Ren'Py SDK Version_][set-sdk-path]
 menu. This is just a fancy menu to select the version in the .renpy-version
 file, but it can be useful to quickly select a version.
 
-Nightly versions are also supported.
+The menu lists the most recent minor version of each SDK version. Choose _Show
+all versions_ for older releases. Nightly builds have their own group, with
+_Show older_ for earlier builds. With _Enter SDK path..._ you may use an SDK you
+already have on disk.
+
+### The .renpy-version file
+
+When you open .renpy-version, the extension checks it on each save and shows the
+result at the end of the line:
+
+| Label                     | Meaning                                            |
+| ------------------------- | -------------------------------------------------- |
+| ✓ Valid                   | The SDK is installed or can be downloaded          |
+| ✕ Not in package index    | No Ren'Py release or nightly has this version      |
+| ✕ Directory is not an SDK | The path in the file doesn't point to a Ren'Py SDK |
 
 [set-sdk-path]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fset-sdk-path
 
 ## 6. Follow Cursor
 
-![The status bar item](images/statusbar-follow.png)
+![The Follow Cursor toggle and direction in the status bar](images/statusbar-follow.png)
 
 Ren'Py Launch and Sync can keep its cursor in sync with the Ren'Py game. After it
 is enabled with the status bar item, the direction can also be cycled through
@@ -335,19 +356,42 @@ be used. In previous versions of the extension, a websocket was used on all
 systems. This was discontinued due to security reasons. See
 [Security](#10-security).
 
+### Installing and removing
+
+[`renpyWarp.renpyExtensionsEnabled`][setting-renpyExtensionsEnabled] setting
+controls how the RPE is installed. It is usually set through a prompt on first
+launch.
+
+_Set Ren'Py extensions preference_ asks the first-launch question again. The
+_Install Ren'Py extensions (.rpe)_ and _Uninstall Ren'Py extensions (.rpe)_
+commands add or remove the RPE in the workspace explicitly.
+
+While the setting is _Enabled_, the extension updates the RPE when it starts or
+when the project's SDK version changes.
+
+### Socket server
+
+Each Visual Studio Code window runs a socket server that games connect to. The
+server starts on its own unless explicitly disabled enabled. You can disable
+this with [`renpyWarp.autoStartSocketServer`][setting-autoStartSocketServer],
+and start it yourself with the _Start socket server_. _Stop socket server_
+commands.
+
+While the server is stopped, a status bar button offers to start it.
+
 ### Modified environment variables
 
 Set on games launched from the extension.
 
-| Variable                              | Value                                      |
-| ------------------------------------- | ------------------------------------------ |
-| `RENPY_EDIT_PY`                       | Value of the `renpyWarp.editor` setting    |
-| `RENPY_VSCODE`                        | Path to the `code` or `vscodium` CLI       |
-| `RENPY_SCREENSHOT_PATTERN`            | `<project>/screenshot%04d.png`             |
-| `SDL_WINDOW_NO_ACTIVATION_WHEN_SHOWN` | `1` when _Jump to label_ launches the game |
-| `SDL_WINDOW_ACTIVATE_WHEN_SHOWN`      | `0` when _Jump to label_ launches the game |
-| `WARP_IPC_PATH`                       | Socket or pipe the RPE connects to         |
-| `WARP_IPC_NONCE`                      | Identifies the game to the extension       |
+| Variable                              | Value                                             |
+| ------------------------------------- | ------------------------------------------------- |
+| `RENPY_EDIT_PY`                       | Value of the `renpyWarp.editor` setting           |
+| `RENPY_VSCODE`                        | Path to the `code` or `vscodium` CLI              |
+| `RENPY_SCREENSHOT_PATTERN`            | `<project>/screenshot%04d.png`                    |
+| `SDL_WINDOW_NO_ACTIVATION_WHEN_SHOWN` | `1` when _Open Ren'Py at label_ launches the game |
+| `SDL_WINDOW_ACTIVATE_WHEN_SHOWN`      | `0` when _Open Ren'Py at label_ launches the game |
+| `WARP_IPC_PATH`                       | Socket or pipe the RPE connects to                |
+| `WARP_IPC_NONCE`                      | Identifies the game to the extension              |
 
 The RPE also reads `WARP_LOGLEVEL` to set its log level (`INFO` by default).
 
@@ -376,6 +420,7 @@ The game shows a notification when it connects to or disconnects from the
 extension. You can disable this with [`renpyWarp.showNotify`][setting-showNotify].
 
 [setting-showNotify]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fsettings%3FrenpyWarp.showNotify
+[setting-autoStartSocketServer]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fsettings%3FrenpyWarp.autoStartSocketServer
 
 ## 9. Files the extension writes
 
@@ -387,6 +432,14 @@ The extension writes files in your project in order to provide functionality.
 | game/vscode_renpy_warp_\<version\>_\<checksum\>.rpe.py      | Ren'Py extension on Ren'Py 8.3            |
 | game/vscode_renpy_warp_\<version\>_\<checksum\>.rpe         | Ren'Py extension on Ren'Py 8.1 and 8.2    |
 | .renpy-version                                              | Stores your Ren'Py SDK version preference |
+
+Commit .renpy-version so everyone on the project runs the same SDK. The RPE is
+specific to your computer, so keep it out of version control. This line can be
+set in your .gitignore for correct behavior:
+
+```gitignore
+vscode_renpy_warp_*.rpe*
+```
 
 .rpe is a zip archive with the RPE source as its `autorun.py`. On Ren'Py 8.3+,
 the extension will replace a `.rpe` with a `.rpe.py`.
@@ -484,6 +537,19 @@ In order to jump to specific lines, your game must be compatible with warping as
 described in
 [the Ren'Py documentation](https://www.renpy.org/doc/html/developer_tools.html#warping-to-a-line).
 This feature has several limitations, and as such may not work for all games.
+
+### Logs
+
+The extension logs to the _Ren'Py Launch and Sync - Extension_ channel in the
+_Output_ panel. Errors that come with a _Show Logs_ button open it.
+
+### Resetting the extension
+
+_Reset extension state_ clears everything the extension remembers, such as
+dismissed prompts and label favorites. It doesn't change your settings or
+files.
+
+### Getting help
 
 If you are having trouble, feel free to make an issue or start a discussion on
 GitHub.
