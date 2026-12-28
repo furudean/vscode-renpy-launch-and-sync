@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 6.2.1 - 2026-12-27
 
 Same as 6.2.0, but with a fixed build error.
 
