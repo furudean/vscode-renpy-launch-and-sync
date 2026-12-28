@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 6.2.0 - 2026-12-27
 
 - Added a _Get started with Ren'Py Launch and Sync_ walkthrough for new users
   - New users are offered the getting started walkthrough on first launch
