@@ -32,6 +32,6 @@ own.
    chose, directed or submitted the work. Name the tool and model, and describe
    the human review the change received. Spelling and grammar fixes and machine
    translation of your own writing don't need disclosure.
-3. A human must review every user-facing string that a human didn't write
-   entirely. Keep AI-written code comments minimal. Good code explains itself
-   through descriptive method and variable names.
+3. A human should review every user-facing string or comment that a human didn't
+   write entirely. Keep AI-written code comments minimal. Good code explains
+   itself through descriptive method and variable names.
