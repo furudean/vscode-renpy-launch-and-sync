@@ -18,7 +18,7 @@ Contributions to this extension are welcome. Here are some guidelines:
    to release them under the [MIT license](LICENSE).
 5. Follow the norms in [HACKING.md](HACKING.md)
 
-## Generative AI
+## Policy governing the use of generative AI
 
 This policy applies to people using AI tools and to AI agents working on their
 own.
