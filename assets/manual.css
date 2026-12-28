@@ -34,7 +34,8 @@
 		display: inline-block;
 		margin: 1em 0;
 		padding: 0.6em 1.2em 0.8em;
-		border: 1px solid color-mix(in srgb, var(--vscode-foreground) 50%, transparent);
+		border: 1px solid
+			color-mix(in srgb, var(--vscode-foreground) 50%, transparent);
 		font-size: 0.85em;
 	}
 
