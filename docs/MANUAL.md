@@ -19,11 +19,11 @@ Ren'Py Launch and Sync is maintained by
 [walkthrough]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fwalkthrough
 [features]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Ffeatures
 
-## Recommended workflow
+## 1. Recommended workflow
 
 ### Setup debugger
 
-The extension [walkthrough][walkthrough] also covers these steps.
+The [extension walkthrough][walkthrough] also covers these steps.
 
 1. Open the [_Run and Debug_][run-and-debug] menu in Visual Studio Code
 2. [Create a launch.json file][launch-config] (if none exists)
@@ -35,7 +35,7 @@ The extension [walkthrough][walkthrough] also covers these steps.
 6. You will be asked if downloading the chose SDK version is okay. Choose
    _Download_ to proceed. The SDK will be downloaded to Visual Studio Code's
    data directory.
-7. You will be asked if [Ren'Py extensions](#renpy-extension-rperpepy) should be
+7. You will be asked if [Ren'Py extensions](#8-renpy-extension-rperpepy) should be
    installed in the project. Most features, like _Follow Cursor_, warping in
    place, and stepping, depend on them. This choice is stored in the
    [`renpyWarp.renpyExtensionsEnabled`][setting-renpyExtensionsEnabled] setting.
@@ -48,11 +48,11 @@ created.
 
 When the game is running, march through the dialogue and watch the editor
 decorations show where you are in game. You can use [_Follow
-Cursor_](#follow-cursor) if you want a side-by-side view.
+Cursor_](#6-follow-cursor) if you want a side-by-side view.
 
-You can [warp to a specific line](#warping) with the warping feature.
+You can [warp to a specific line](#3-warping) with the warping feature.
 
-You may also want to use the [debugger's features](#debugging), like the _Debug
+You may also want to use the [debugger's features](#2-debugging), like the _Debug
 Console_ and stepping.
 
 ### Settings overview
@@ -63,7 +63,7 @@ Review these settings for the best experience
 | ---------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------- |
 | [`renpyWarp.focusWindowOnWarp`][setting-focusWindowOnWarp]       | Off         | [Bring the game to the front](#focus-window-on-warp) after a warp               |
 | [`renpyWarp.followCursorBehavior`][setting-followCursorBehavior] | Just reveal | If your cursor position is updated when following, or if it's just a decoration |
-| [`renpyWarp.followCursorOnLaunch`][setting-followCursorOnLaunch] | Off         | Enables [_Follow Cursor_](#follow-cursor) automatically when a game starts      |
+| [`renpyWarp.followCursorOnLaunch`][setting-followCursorOnLaunch] | Off         | Enables [_Follow Cursor_](#6-follow-cursor) automatically when a game starts    |
 | [`renpyWarp.setAutoReloadOnSave`][setting-setAutoReloadOnSave]   | Off         | Reloads the game when you save a script                                         |
 
 Open the [_Settings_ editor][settings] and search for `@ext:PaisleySoftworks.renpyWarp` to
@@ -78,7 +78,7 @@ see every setting.
 [setting-setAutoReloadOnSave]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fsettings%3FrenpyWarp.setAutoReloadOnSave
 [settings]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fsettings%3F%2540ext%253APaisleySoftworks.renpyWarp
 
-## Debugging
+## 2. Debugging
 
 As of v5.0.0, starting and stopping a game is done through Visual Studio Code's
 built-in debugger. Commonly this is triggered through the [_Run and Debug_][run-and-debug] view,
@@ -144,7 +144,7 @@ same as for a game launched from the extension.
 
 [debug-console]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fdebug-console
 
-## Warping
+## 3. Warping
 
 ### Open Ren'Py to line
 
@@ -158,7 +158,7 @@ statement under your cursor.
 Most Ren'Py statements can be warped to.
 
 Warping relies on Ren'Py's warp feature, which has limits. See
-[Troubleshooting](#troubleshooting) for more information.
+[Troubleshooting](#12-troubleshooting) for more information.
 
 ### Open Ren'Py at label
 
@@ -184,7 +184,7 @@ Windows may flash the taskbar button instead, and Wayland doesn't allow it.
 _Go to current Ren'Py line_ (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>, or
 <kbd>⌥</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> on Mac) goes the other way. It moves
 your editor to the line the game is on. To do this continuously, use
-[_Follow Cursor_](#follow-cursor).
+[_Follow Cursor_](#6-follow-cursor).
 
 If your editor driftes away from the game's line, a button appears in the status
 bar that triggers this command.
@@ -210,7 +210,7 @@ game:
 
 [setting-editor]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fsettings%3FrenpyWarp.editor
 
-## Status bar
+## 4. Status bar
 
 Each group of status bar items can be hidden with its own setting:
 
@@ -228,7 +228,7 @@ Each group of status bar items can be hidden with its own setting:
 [setting-statusBar.showSocketServer]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fsettings%3FrenpyWarp.statusBar.showSocketServer
 [setting-statusBar.showMessages]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fsettings%3FrenpyWarp.statusBar.showMessages
 
-## SDK management
+## 5. SDK management
 
 The extension can manage versions of Ren'Py. Required versions will be
 automatically downloaded (provided you give permission). They are downloaded
@@ -250,7 +250,7 @@ Nightly versions are also supported.
 
 [set-sdk-path]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fset-sdk-path
 
-## Follow Cursor
+## 6. Follow Cursor
 
 ![The status bar item](images/statusbar-follow.png)
 
@@ -298,7 +298,7 @@ your cursor:
 [toggle-follow-cursor]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Ftoggle-follow-cursor
 [cycle-follow-cursor-direction]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fcycle-follow-cursor-direction
 
-## Decorations
+## 7. Decorations
 
 ![Ren'Py dialogue showing a highlighted line](images/decoration.png)
 
@@ -315,7 +315,7 @@ The highlight color is the
 [setting-showGutterDecorations]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fsettings%3FrenpyWarp.showGutterDecorations
 [setting-workbench.colorCustomizations]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fsettings%3Fworkbench.colorCustomizations
 
-## Ren'Py extension (.rpe/.rpe.py)
+## 8. Ren'Py extension (.rpe/.rpe.py)
 
 The extension installs an .rpe or .rpe.py file in your project. This is a Python
 file that Ren'Py will execute at startup. The source of this file can be found
@@ -333,7 +333,7 @@ are documented in the tables below.
 On Windows, a named pipe is used for IPC. On Unix systems, a domain socket will
 be used. In previous versions of the extension, a websocket was used on all
 systems. This was discontinued due to security reasons. See
-[Security](#security).
+[Security](#10-security).
 
 ### Modified environment variables
 
@@ -377,7 +377,7 @@ extension. You can disable this with [`renpyWarp.showNotify`][setting-showNotify
 
 [setting-showNotify]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fsettings%3FrenpyWarp.showNotify
 
-## Files the extension writes
+## 9. Files the extension writes
 
 The extension writes files in your project in order to provide functionality.
 
@@ -397,7 +397,7 @@ will locate and replace them on install or update. The old forms include:
 - `renpy_warp_*` in place of the `vscode_renpy_warp_*` prefix
 - No checksum in the name
 
-## Security
+## 10. Security
 
 ### Trusting a project
 
@@ -466,7 +466,7 @@ match. If no `checksums.txt` exists for a version, the check is skipped.
 
 [setting-autoConnectExternalProcesses]: https://vscode.dev/redirect?url=vscode%3A%2F%2FPaisleySoftworks.renpyWarp%2Fsettings%3FrenpyWarp.autoConnectExternalProcesses
 
-## Version support
+## 11. Version support
 
 Ren'Py 8.3+ has full support.
 
@@ -478,7 +478,7 @@ Ren'Py 8.0 and earlier does not support .rpe features at all.
 Ren'Py 7.x versions may be partially functional, but no support will be
 provided.
 
-## Troubleshooting
+## 12. Troubleshooting
 
 In order to jump to specific lines, your game must be compatible with warping as
 described in

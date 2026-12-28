@@ -26,13 +26,39 @@
 }
 
 @media (max-width: 899px) {
+	.toc.toc-side {
+		display: none;
+	}
+
 	.toc {
-		padding-bottom: 1em;
-		border-bottom: 1px solid var(--vscode-widget-border, transparent);
+		display: inline-block;
+		margin: 1em 0;
+		padding: 0.6em 1.2em 0.8em;
+		border: 1px solid color-mix(in srgb, var(--vscode-foreground) 50%, transparent);
+		font-size: 0.85em;
+	}
+
+	.toc::before {
+		content: "Contents";
+		display: block;
+		margin-bottom: 0.4em;
+		font-weight: bold;
+	}
+
+	.toc .toc-h2 {
+		font-weight: normal;
+	}
+
+	.toc .toc-h3 {
+		display: none;
 	}
 }
 
 @media (min-width: 900px) {
+	.toc.toc-inline {
+		display: none;
+	}
+
 	body {
 		display: grid;
 		grid-template-columns: 220px minmax(0, 1fr);

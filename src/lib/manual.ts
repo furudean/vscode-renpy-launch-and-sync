@@ -62,6 +62,7 @@ async function show_manual(
 		source
 	)
 	const { html, commands } = rewrite_links(rendered, docs)
+	const toc = build_toc(html)
 
 	target.title = /^# (.+)$/m.exec(source)?.[1].trim() ?? ""
 	target.iconPath = new vscode.ThemeIcon("warp-renpy")
@@ -90,9 +91,9 @@ async function show_manual(
 ${stylesheets}
 </head>
 <body class="vscode-body">
-${build_toc(html)}
+${toc("toc-side")}
 <main>
-${html}
+${with_inline_toc(html, toc("toc-inline"))}
 </main>
 </body>
 </html>`
@@ -100,6 +101,11 @@ ${html}
 
 function markdown_extension() {
 	return vscode.extensions.getExtension("vscode.markdown-language-features")
+}
+
+function with_inline_toc(html: string, toc: string) {
+	const index = html.search(/<h2\b/)
+	return index === -1 ? html : html.slice(0, index) + toc + html.slice(index)
 }
 
 function build_toc(html: string) {
@@ -110,7 +116,8 @@ function build_toc(html: string) {
 			`<li class="toc-h${level}"><a href="#${id}">${text.replace(/<[^>]*>/g, "")}</a></li>`
 	)
 
-	return `<nav class="toc"><ul>${items.join("")}</ul></nav>`
+	const list = `<ul>${items.join("")}</ul>`
+	return (variant: string) => `<nav class="toc ${variant}">${list}</nav>`
 }
 
 function rewrite_links(html: string, docs: vscode.Uri) {
