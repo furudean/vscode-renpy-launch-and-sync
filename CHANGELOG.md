@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+Same as 6.2.0, but with a fixed build error.
+
 ## 6.2.0 - 2026-12-27
 
 - Added a _Get started with Ren'Py Launch and Sync_ walkthrough for new users
