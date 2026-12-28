@@ -44,6 +44,7 @@ Ren'Py 7.x versions may be partially functional, but no support will be provided
 ## Development
 
 See [HACKING.md](HACKING.md) for how to build, test and release the extension.
+[CONTRIBUTING.md](HACKING.md) covers norms and expectations.
 
 ## Attribution
 
