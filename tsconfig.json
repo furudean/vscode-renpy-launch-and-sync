@@ -11,7 +11,9 @@
 		/* let unit tests import the .ts files node's type stripping runs */
 		"allowImportingTsExtensions": true,
 		"rewriteRelativeImportExtensions": true,
-		"strict": true /* enable all strict type-checking options */
+		"strict": true /* enable all strict type-checking options */,
+		/* @vscode/debugprotocol uses `module` namespaces, an error since TS 6 */
+		"skipLibCheck": true
 		/* Additional Checks */
 		// "noImplicitReturns": true, /* Report error when not all code paths in function return a value. */
 		// "noFallthroughCasesInSwitch": true, /* Report errors for fallthrough cases in switch statement. */
