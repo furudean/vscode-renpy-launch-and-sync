@@ -27,7 +27,7 @@ Windows.
 
 ## Setup
 
-You will need Node.js 24.5 or newer. Install dependencies using `npm install`.
+You will need Node.js 22.18 or newer. Install dependencies using `npm install`.
 
 ## Debugging
 
