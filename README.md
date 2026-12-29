@@ -17,6 +17,20 @@ Studio Code.
 - Discover and bind to games that were started outside of Visual Studio Code
 - Automatically enable autoreload when files change (with a setting)
 
+## Installing the extension
+
+The easiest way is to install from either extension registry:
+
+- [Visual Studio Code Marketplace][marketplace], for Visual Studio Code
+- [Open VSX Registry][openvsx], for VSCodium and other forks
+
+Otherwise, the [GitHub release][releases] also has a packaged extension file you
+can use.
+
+[marketplace]: https://marketplace.visualstudio.com/items?itemName=PaisleySoftworks.renpyWarp
+[openvsx]: https://open-vsx.org/extension/PaisleySoftworks/renpyWarp
+[releases]: https://github.com/furudean/vscode-renpy-warp/releases
+
 ## Using the extension
 
 The [_Get started with Ren'Py Launch and Sync_ walkthrough][open-walkthrough]
