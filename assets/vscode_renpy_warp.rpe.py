@@ -680,6 +680,20 @@ def socket_listener(connection):
             logger.exception(f"failed to handle frame {payload!r}")
 
 
+class CharacterCallback:
+    def __init__(self, fn):
+        self.fn = fn
+
+    def __call__(self, *args, **kwargs):
+        try:
+            self.fn(*args, **kwargs)
+        except Exception:
+            logger.exception("character callback failed")
+
+    def __reduce__(self):
+        return (getattr, ("", "format"))
+
+
 def socket_producer(connection):
     """produces messages to the socket server"""
 
@@ -766,12 +780,7 @@ def socket_producer(connection):
         except ConnectionClosed:
             pass
 
-    def character_callback(*args, **kwargs):
-        try:
-            fn(*args, **kwargs)
-        except Exception:
-            logger.exception("character callback failed")
-
+    character_callback = CharacterCallback(fn)
     renpy.config.all_character_callbacks.append(character_callback)
 
     def label_callback(name, abnormal):

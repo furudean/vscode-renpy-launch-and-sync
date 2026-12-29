@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+- fix an obscure situation where the RPE gets caught in Ren'Py's saving
+  machinery
+  ([#132](https://github.com/furudean/vscode-renpy-launch-and-sync/issues/132))
+
 ## 6.2.1 - 2026-12-27
 
 Same as 6.2.0, but with a fixed build error.
