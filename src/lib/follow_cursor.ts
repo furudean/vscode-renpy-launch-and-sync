@@ -201,6 +201,9 @@ export class FollowCursorService {
 	private last_warps = new Map<number, string>()
 	private refusing = new Set<number>()
 
+	private last_warp_at = 0
+	private queued_warp: ReturnType<typeof setTimeout> | undefined
+
 	/** the selection the last sync set, so its event isn't taken for the user's */
 	private own_mark: { uri: string; selection: vscode.Selection } | undefined
 
@@ -376,6 +379,26 @@ export class FollowCursorService {
 		logger.info("warped to", warp_spec)
 	}
 
+	private throttle_warp(rp: AnyProcess, editor: vscode.TextEditor) {
+		this.cancel_queued_warp()
+
+		const warp = () => {
+			this.queued_warp = undefined
+			this.last_warp_at = Date.now()
+			this.warp_renpy_to_cursor(rp, editor).catch(logger.error)
+		}
+
+		const wait = this.last_warp_at + 50 - Date.now()
+
+		if (wait <= 0) warp()
+		else this.queued_warp = setTimeout(warp, wait)
+	}
+
+	private cancel_queued_warp() {
+		clearTimeout(this.queued_warp)
+		this.queued_warp = undefined
+	}
+
 	async set(process: AnyProcess) {
 		if (get_config("renpyExtensionsEnabled") !== "Enabled") return
 
@@ -393,18 +416,19 @@ export class FollowCursorService {
 			})
 		}
 
+		this.cancel_queued_warp()
 		this.text_editor_handle?.dispose()
 		this.text_editor_handle = vscode.window.onDidChangeTextEditorSelection(
-			async (event) => {
+			(event) => {
 				if (
 					this.direction !== "game_to_script" &&
 					event.kind !== vscode.TextEditorSelectionChangeKind.Command &&
 					!this.is_own_mark(event) &&
 					!is_at_renpy_cursor(process, event.textEditor)
 				) {
-					await this.warp_renpy_to_cursor(process, event.textEditor).catch(
-						logger.error
-					)
+					this.throttle_warp(process, event.textEditor)
+				} else {
+					this.cancel_queued_warp()
 				}
 			}
 		)
@@ -415,6 +439,7 @@ export class FollowCursorService {
 	}
 
 	private detach() {
+		this.cancel_queued_warp()
 		this.active_process = undefined
 		this.own_mark = undefined
 
@@ -439,6 +464,7 @@ export class FollowCursorService {
 	}
 
 	dispose() {
+		this.cancel_queued_warp()
 		this.text_editor_handle?.dispose()
 	}
 }

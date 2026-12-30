@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+- When the the editor warps during _Follow Cursor_, it updates at an interval
+  instead of settling.
+
 ## 6.2.2 - 2026-12-28
 
 - fix an obscure situation where the RPE gets caught in Ren'Py's saving
