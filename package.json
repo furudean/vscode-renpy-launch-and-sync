@@ -53,7 +53,7 @@
 		"@types/ttf2woff": "^2.0.4",
 		"@types/vscode": "1.118.0",
 		"@vscode/test-cli": "^0.0.16",
-		"@vscode/test-electron": "^3.1.0",
+		"@vscode/test-electron": "^4.0.0",
 		"@vscode/vsce": "^4.1.0",
 		"esbuild": "^0.28.2",
 		"esbuild-plugin-copy": "^2.1.1",
